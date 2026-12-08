@@ -8,5 +8,10 @@
 *.webp binary
 *.jar binary
 
+# Linguist files examples/ under documentation and leaves it out of the language bar. The examples are the code here,
+# so they count. The Python and shell in tools/ only draw pictures and install skills, so they don't.
+examples/** linguist-documentation=false
+tools/** linguist-vendored
+
 # AGENTS.md is a symlink to CLAUDE.md. On Windows clone with `git clone -c core.symlinks=true`
 # (Developer Mode or an elevated shell), or Git writes a plain file holding the text “CLAUDE.md”.
