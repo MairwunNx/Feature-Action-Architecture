@@ -14,6 +14,7 @@ type Handlers =
 /// The composition root: binds each dependency by partial application, bottom up from shared to features.
 let compose (config: Config.Config) : Handlers =
     let db = Db.openDb config
+    Model.migrate db
     let linkDal = Dal.create db
     let shortenLink = ShortenLink.ShortenLinkAction.run linkDal Code.newCode config
     let openLink = OpenLink.OpenLinkAction.run linkDal

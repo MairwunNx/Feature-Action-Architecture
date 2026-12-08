@@ -1,4 +1,4 @@
-using LinkShortener.Entities.Links;
+using LinkShortener.Entities.Link;
 using LinkShortener.Shared.Lib;
 
 namespace LinkShortener.Features.OpenLink;

@@ -1,6 +1,6 @@
 use rusqlite::OptionalExtension;
 
-use super::model::{Link, migrate_links};
+use super::model::Link;
 use crate::shared::{infra::db::Db, lib::errors::AppError};
 
 /// Generic CRUD over links, nothing more. A trait, so an action's test can pass a fake.
@@ -16,7 +16,6 @@ pub struct SqliteLinkDal {
 
 impl SqliteLinkDal {
     pub fn new(db: Db) -> Self {
-        migrate_links(&db);
         Self { db }
     }
 }

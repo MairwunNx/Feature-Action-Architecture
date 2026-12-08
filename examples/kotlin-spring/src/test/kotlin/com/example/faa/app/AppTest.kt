@@ -38,6 +38,28 @@ class AppTest(@Autowired private val mvc: MockMvc) {
 
     @Test
     fun `an unknown code answers 404`() {
-        mvc.get("/nope").andExpect { status { isNotFound() } }
+        mvc.get("/nope").andExpect {
+            status { isNotFound() }
+            jsonPath("$.error") { exists() }
+        }
+    }
+
+    @Test
+    fun `a limit that is not an integer answers 400`() {
+        mvc.get("/links/top?limit=abc").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.error") { exists() }
+        }
+    }
+
+    @Test
+    fun `a body that is not JSON answers 400`() {
+        mvc.post("/links") {
+            contentType = MediaType.APPLICATION_JSON
+            content = "not json"
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.error") { exists() }
+        }
     }
 }

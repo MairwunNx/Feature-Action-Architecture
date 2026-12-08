@@ -15,7 +15,7 @@ record ShortenLinkAction(LinkDal linkDal, NewCode newCode, Config config) {
 
     record ShortLink(String code, String shortUrl) {}
 
-    ShortLink shorten(String url) {
+    ShortLink run(String url) {
         if (!isHttp(url)) throw new InvalidInput("Only http and https links can be shortened");
         var link = linkDal.create(newCode.next(), url);
         return new ShortLink(link.code(), config.baseUrl() + "/" + link.code());

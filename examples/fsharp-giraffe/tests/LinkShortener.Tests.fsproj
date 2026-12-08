@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <Compile Include="ShortenLinkActionTests.fs" />
+    <Compile Include="OpenLinkActionTests.fs" />
+    <Compile Include="TopLinksActionTests.fs" />
     <Compile Include="AppTests.fs" />
   </ItemGroup>
 

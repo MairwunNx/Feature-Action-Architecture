@@ -37,7 +37,24 @@ public sealed class AppTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("/links/top?limit=abc", null)]
+    [InlineData("/links", "not json")]
+    [InlineData("/links", """{"url": 42}""")]
+    public async Task BadInputAnswers400(string path, string? body)
+    {
+        var client = Client();
+        var response = body is null
+            ? await client.GetAsync(path, TestContext.Current.CancellationToken)
+            : await client.PostAsync(path, new StringContent(body, System.Text.Encoding.UTF8, "application/json"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull((await response.Content.ReadFromJsonAsync<Error>(TestContext.Current.CancellationToken))?.error);
+    }
+
     public void Dispose() => app.Dispose();
+
+    private sealed record Error(string error);
 
     private sealed record Created(string Code, string ShortUrl);
 

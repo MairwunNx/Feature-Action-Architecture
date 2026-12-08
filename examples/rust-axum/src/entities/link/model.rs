@@ -16,6 +16,7 @@ impl Link {
     }
 }
 
+/// Creates the links table. The app calls it once at startup.
 pub fn migrate_links(db: &Db) {
     let sql = "CREATE TABLE IF NOT EXISTS links (code TEXT PRIMARY KEY, url TEXT NOT NULL, clicks INTEGER NOT NULL DEFAULT 0)";
     db.lock().unwrap().execute(sql, []).expect("links table");

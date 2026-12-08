@@ -39,6 +39,24 @@ let ``a short link redirects and shows up in the top`` () =
         do! app.StopAsync()
     }
 
+[<Theory>]
+[<InlineData("/links/top?limit=abc", null)>]
+[<InlineData("/links", "not json")>]
+[<InlineData("/links", """{"url":42}""")>]
+let ``bad input answers 400`` (path: string, body: string) =
+    task {
+        let! app = startApp ()
+        use client = app.GetTestClient()
+
+        let! response =
+            if isNull body then client.GetAsync(path)
+            else client.PostAsync(path, new StringContent(body, Encoding.UTF8, "application/json"))
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode)
+        let! error = response.Content.ReadAsStringAsync()
+        Assert.True(JsonDocument.Parse(error).RootElement.TryGetProperty("error") |> fst)
+        do! app.StopAsync()
+    }
+
 [<Fact>]
 let ``an unknown code answers 404`` () =
     task {

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 record TopLinksAction(TopLinksQuery topLinksQuery) {
 
-    List<Link> top(int limit) {
+    List<Link> run(int limit) {
         return topLinksQuery.run(Math.clamp(limit, 1, 10));
     }
 }

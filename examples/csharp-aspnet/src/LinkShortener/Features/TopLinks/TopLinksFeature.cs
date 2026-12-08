@@ -4,6 +4,6 @@ namespace LinkShortener.Features.TopLinks;
 internal static class TopLinksFeature
 {
     public static IServiceCollection AddTopLinks(this IServiceCollection services) => services
-        .AddScoped<TopLinksQuery>()
+        .AddScoped<ITopLinksQuery, TopLinksQuery>()
         .AddScoped<TopLinksAction>();
 }

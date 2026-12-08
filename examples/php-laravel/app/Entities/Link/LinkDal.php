@@ -7,10 +7,7 @@ use Illuminate\Database\ConnectionInterface;
 /** Generic CRUD over links, nothing more. */
 class LinkDal
 {
-    public function __construct(private ConnectionInterface $db)
-    {
-        Link::migrate($db);
-    }
+    public function __construct(private ConnectionInterface $db) {}
 
     public function create(string $code, string $url): Link
     {

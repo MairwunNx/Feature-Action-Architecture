@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"faa-example/links/internal/entities/link"
-	"faa-example/links/internal/features/toplinks/db"
+	"faa-example/links/internal/features/toplinks/internal/db"
 )
 
 // topLinks returns the most opened links, at most ten.

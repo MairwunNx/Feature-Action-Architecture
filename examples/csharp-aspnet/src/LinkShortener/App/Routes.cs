@@ -9,11 +9,12 @@ internal static class Routes
 {
     public static void MapLinkShortener(this WebApplication app)
     {
-        // The two shared errors become HTTP codes here and nowhere else.
+        // The two shared errors, and a request ASP.NET Core can't parse, become HTTP codes here and nowhere else.
         app.Use(async (context, next) =>
         {
             try { await next(context); }
             catch (InvalidInput e) { await Results.BadRequest(new { error = e.Message }).ExecuteAsync(context); }
+            catch (BadHttpRequestException e) { await Results.BadRequest(new { error = e.Message }).ExecuteAsync(context); }
             catch (NotFound e) { await Results.NotFound(new { error = e.Message }).ExecuteAsync(context); }
         });
 

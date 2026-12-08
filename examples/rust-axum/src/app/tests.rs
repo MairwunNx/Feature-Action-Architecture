@@ -41,3 +41,18 @@ async fn a_short_link_redirects_and_shows_up_in_the_top() {
     let (status, _, _) = send(&app, get("/nope")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn bad_input_answers_400() {
+    let config = Config { port: 0, base_url: "https://s.example".into(), db_path: ":memory:".into() };
+    let app = router(Container::new(&config));
+
+    let (status, _, body) = send(&app, get("/links/top?limit=abc")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(body["error"].is_string());
+
+    let not_json = Request::post("/links").header(header::CONTENT_TYPE, "application/json").body(Body::from("not json")).unwrap();
+    let (status, _, body) = send(&app, not_json).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(body["error"].is_string());
+}

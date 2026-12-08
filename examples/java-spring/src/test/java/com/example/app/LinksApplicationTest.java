@@ -42,4 +42,23 @@ class LinksApplicationTest {
     void anUnknownCodeAnswers404() throws Exception {
         mvc.perform(get("/nope")).andExpect(status().isNotFound()).andExpect(jsonPath("$.error").exists());
     }
+
+    @Test
+    void aLimitThatIsNotAnIntegerAnswers400() throws Exception {
+        mvc.perform(get("/links/top?limit=abc")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void aBodyThatIsNotJsonAnswers400() throws Exception {
+        mvc.perform(post("/links").contentType(MediaType.APPLICATION_JSON).content("not json"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void jsonWithoutAUrlAnswers400() throws Exception {
+        mvc.perform(post("/links").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").exists());
+    }
 }

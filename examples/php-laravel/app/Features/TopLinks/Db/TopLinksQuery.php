@@ -6,9 +6,9 @@ use App\Entities\Link\Link;
 use Illuminate\Database\ConnectionInterface;
 
 /** Only this feature ranks links, so the query lives here and not in the entity. */
-final readonly class TopLinksQuery
+class TopLinksQuery
 {
-    public function __construct(private ConnectionInterface $db) {}
+    public function __construct(private readonly ConnectionInterface $db) {}
 
     /** @return list<Link> */
     public function __invoke(int $limit): array

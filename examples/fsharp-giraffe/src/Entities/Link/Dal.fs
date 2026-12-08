@@ -11,7 +11,6 @@ type LinkDal =
 
 /// Generic CRUD over links, nothing more.
 let create (db: Db) : LinkDal =
-    migrate db
     { Create = fun code url ->
         query db "INSERT INTO links (code, url) VALUES ($code, $url) RETURNING code, url, clicks" [ "$code", box code; "$url", box url ] read
         |> List.exactlyOne

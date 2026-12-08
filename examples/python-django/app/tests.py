@@ -16,3 +16,13 @@ class AppTest(TestCase):
 
     def test_an_unknown_code_answers_404(self):
         self.assertEqual(self.client.get("/nope").status_code, 404)
+
+    def test_a_limit_that_is_not_an_integer_answers_400(self):
+        answer = self.client.get("/links/top?limit=abc")
+        self.assertEqual(answer.status_code, 400)
+        self.assertIn("error", answer.json())
+
+    def test_a_body_that_is_not_json_answers_400(self):
+        answer = self.client.post("/links", "not json", content_type="application/json")
+        self.assertEqual(answer.status_code, 400)
+        self.assertIn("error", answer.json())

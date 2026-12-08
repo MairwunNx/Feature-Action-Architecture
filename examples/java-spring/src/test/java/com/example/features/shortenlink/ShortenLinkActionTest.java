@@ -26,7 +26,7 @@ class ShortenLinkActionTest {
 
     @Test
     void savesTheUrlUnderANewCode() {
-        var shortLink = shortenLink.shorten("https://example.com/a/long/path");
+        var shortLink = shortenLink.run("https://example.com/a/long/path");
 
         assertThat(shortLink).isEqualTo(new ShortenLinkAction.ShortLink("abc123", "https://s.example/abc123"));
         assertThat(saved).containsExactly(new Link("abc123", "https://example.com/a/long/path", 0));
@@ -34,7 +34,7 @@ class ShortenLinkActionTest {
 
     @Test
     void refusesAnythingButHttpAndHttps() {
-        assertThatThrownBy(() -> shortenLink.shorten("javascript:alert(1)")).isInstanceOf(InvalidInput.class);
+        assertThatThrownBy(() -> shortenLink.run("javascript:alert(1)")).isInstanceOf(InvalidInput.class);
         assertThat(saved).isEmpty();
     }
 }

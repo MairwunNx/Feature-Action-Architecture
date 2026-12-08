@@ -1,7 +1,7 @@
 using Dapper;
 using LinkShortener.Shared.Infra;
 
-namespace LinkShortener.Entities.Links;
+namespace LinkShortener.Entities.Link;
 
 internal sealed record Link(string Code, string Url, long Clicks)
 {

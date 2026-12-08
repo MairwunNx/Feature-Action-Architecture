@@ -12,10 +12,6 @@ interface LinkDal {
 
 @Repository
 internal class JdbcLinkDal(private val jdbc: JdbcClient) : LinkDal {
-    init {
-        migrateLinks(jdbc)
-    }
-
     override fun create(code: String, url: String): Link {
         jdbc.sql("INSERT INTO links (code, url) VALUES (?, ?)").params(code, url).update()
         return Link(code, url, 0)

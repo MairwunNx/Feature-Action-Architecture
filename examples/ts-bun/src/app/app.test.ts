@@ -21,3 +21,15 @@ test("a short link redirects and shows up in the top", async () => {
 test("an unknown code answers 404", async () => {
   expect((await fetch(new URL("/nope", server.url))).status).toBe(404);
 });
+
+test("a limit that is not an integer answers 400", async () => {
+  const top = await fetch(new URL("/links/top?limit=abc", server.url));
+  expect(top.status).toBe(400);
+  expect(await top.json()).toHaveProperty("error");
+});
+
+test("a body that is not JSON answers 400", async () => {
+  const created = await fetch(new URL("/links", server.url), { method: "POST", body: "not json" });
+  expect(created.status).toBe(400);
+  expect(await created.json()).toHaveProperty("error");
+});

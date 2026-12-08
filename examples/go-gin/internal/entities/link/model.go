@@ -11,7 +11,8 @@ type Link struct {
 	Clicks int    `json:"clicks"`
 }
 
-func migrate(ctx context.Context, db *sql.DB) error {
+// Migrate creates the links table. The app calls it once at startup.
+func Migrate(ctx context.Context, db *sql.DB) error {
 	_, err := db.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS links (code TEXT PRIMARY KEY, url TEXT NOT NULL, clicks INTEGER NOT NULL DEFAULT 0)")
 	return err
 }

@@ -1,2 +1,2 @@
 export { createLinkDal, type LinkDal } from "./dal";
-export type { Link } from "./model";
+export { type Link, migrateLinks } from "./model";

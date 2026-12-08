@@ -19,4 +19,15 @@ final class AppTest extends TestCase
     {
         $this->getJson('/nope')->assertNotFound();
     }
+
+    public function test_a_limit_that_is_not_an_integer_answers_400(): void
+    {
+        $this->getJson('/links/top?limit=abc')->assertBadRequest()->assertJsonStructure(['error']);
+    }
+
+    public function test_a_body_that_is_not_json_answers_400(): void
+    {
+        $this->call('POST', '/links', server: ['CONTENT_TYPE' => 'application/json'], content: 'not json')
+            ->assertBadRequest()->assertJsonStructure(['error']);
+    }
 }

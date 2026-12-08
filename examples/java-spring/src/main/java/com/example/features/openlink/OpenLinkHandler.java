@@ -16,7 +16,7 @@ public class OpenLinkHandler {
     }
 
     public ServerResponse handle(ServerRequest request) {
-        var url = openLink.open(request.pathVariable("code"));
+        var url = openLink.run(request.pathVariable("code"));
         return ServerResponse.status(HttpStatus.FOUND).location(URI.create(url)).build();
     }
 }

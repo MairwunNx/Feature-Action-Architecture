@@ -6,6 +6,8 @@ from .models import Link
 class LinkDal:
     """Generic CRUD over links, nothing more."""
 
+    # The Django ORM is this example’s infra, so the DAL talks to the model manager. Django migrations create the table.
+
     def create(self, code: str, url: str) -> Link:
         return Link.objects.create(code=code, url=url)
 

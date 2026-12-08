@@ -22,7 +22,10 @@
   },
   "scripts": {
     "test": "phpunit",
-    "start": "@php artisan serve"
+    "start": [
+      "Composer\\Config::disableProcessTimeout",
+      "@php artisan serve --port=${PORT:-3000}"
+    ]
   },
   "config": {
     "sort-packages": true,

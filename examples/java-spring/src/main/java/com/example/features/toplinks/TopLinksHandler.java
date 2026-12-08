@@ -1,5 +1,6 @@
 package com.example.features.toplinks;
 
+import com.example.shared.lib.InvalidInput;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
@@ -14,7 +15,15 @@ public class TopLinksHandler {
     }
 
     public ServerResponse handle(ServerRequest request) {
-        var limit = request.param("limit").map(Integer::parseInt).orElse(10);
-        return ServerResponse.ok().body(topLinks.top(limit));
+        var limit = request.param("limit").map(TopLinksHandler::parseLimit).orElse(10);
+        return ServerResponse.ok().body(topLinks.run(limit));
+    }
+
+    private static int parseLimit(String limit) {
+        try {
+            return Integer.parseInt(limit);
+        } catch (NumberFormatException e) {
+            throw new InvalidInput("limit must be an integer");
+        }
     }
 }

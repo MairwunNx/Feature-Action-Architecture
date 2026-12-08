@@ -1,5 +1,5 @@
 using LinkShortener.App;
-using LinkShortener.Entities.Links;
+using LinkShortener.Entities.Link;
 using LinkShortener.Shared.Infra;
 
 var builder = WebApplication.CreateBuilder(args);

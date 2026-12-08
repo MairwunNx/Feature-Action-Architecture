@@ -12,7 +12,7 @@ final readonly class Config
 
     public static function fromEnv(): self
     {
-        $port = (int) env('SERVER_PORT', 8000);
+        $port = (int) env('PORT', 3000);
 
         return new self($port, env('BASE_URL', "http://localhost:{$port}"), env('DB_PATH', base_path('links.sqlite')));
     }

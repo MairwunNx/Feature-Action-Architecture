@@ -16,26 +16,42 @@ final class ShortenLinkActionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->config = new Config(8000, 'https://s.example', ':memory:');
+        $this->config = new Config(3000, 'https://s.example', ':memory:');
     }
 
     public function test_saves_the_url_under_a_new_code(): void
     {
-        $linkDal = $this->createMock(LinkDal::class);
-        $linkDal->expects($this->once())->method('create')
-            ->with('abc123', 'https://example.com/a/long/path')
-            ->willReturn(new Link('abc123', 'https://example.com/a/long/path'));
+        $linkDal = $this->fakeLinkDal();
         $shortenLink = new ShortenLinkAction($linkDal, $this->fixedCode('abc123'), $this->config);
 
         $this->assertSame(['code' => 'abc123', 'shortUrl' => 'https://s.example/abc123'], $shortenLink('https://example.com/a/long/path'));
+        $this->assertSame(['abc123' => 'https://example.com/a/long/path'], $linkDal->saved);
     }
 
     public function test_refuses_anything_but_http_and_https(): void
     {
-        $shortenLink = new ShortenLinkAction($this->createStub(LinkDal::class), $this->fixedCode('abc123'), $this->config);
+        $shortenLink = new ShortenLinkAction($this->fakeLinkDal(), $this->fixedCode('abc123'), $this->config);
 
         $this->expectException(InvalidInput::class);
         $shortenLink('javascript:alert(1)');
+    }
+
+    private function fakeLinkDal(): LinkDal
+    {
+        return new class extends LinkDal
+        {
+            /** @var array<string, string> */
+            public array $saved = [];
+
+            public function __construct() {}
+
+            public function create(string $code, string $url): Link
+            {
+                $this->saved[$code] = $url;
+
+                return new Link($code, $url);
+            }
+        };
     }
 
     private function fixedCode(string $code): NewCode

@@ -56,3 +56,17 @@ func TestUnknownCodeAnswers404(t *testing.T) {
 		t.Fatalf("got %d", rec.Code)
 	}
 }
+
+func TestLimitThatIsNotAnIntegerAnswers400(t *testing.T) {
+	rec := call(newTestRouter(t), "GET", "/links/top?limit=abc", "")
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), `"error"`) {
+		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestBodyThatIsNotJSONAnswers400(t *testing.T) {
+	rec := call(newTestRouter(t), "POST", "/links", "not json")
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), `"error"`) {
+		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+}

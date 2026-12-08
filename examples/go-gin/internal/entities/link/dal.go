@@ -15,9 +15,7 @@ type Dal interface {
 
 type dal struct{ db *sql.DB }
 
-func NewDal(db *sql.DB) (Dal, error) {
-	return &dal{db}, migrate(context.Background(), db)
-}
+func NewDal(db *sql.DB) Dal { return &dal{db} }
 
 func (d *dal) Create(ctx context.Context, code, url string) (Link, error) {
 	_, err := d.db.ExecContext(ctx, "INSERT INTO links (code, url) VALUES (?, ?)", code, url)

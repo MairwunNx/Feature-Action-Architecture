@@ -1,7 +1,7 @@
 package toplinks
 
 import (
-	"faa-example/links/internal/features/toplinks/db"
+	"faa-example/links/internal/features/toplinks/internal/db"
 
 	"go.uber.org/fx"
 )

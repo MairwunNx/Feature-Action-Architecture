@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"log"
 	"net"
 	"net/http"
@@ -17,10 +18,11 @@ import (
 	"go.uber.org/fx"
 )
 
-// Module wires the layers bottom up: shared, entities, features.
+// Module wires the layers bottom up: shared, entities, features. Then it creates the table.
 var Module = fx.Options(
 	fx.Supply(lib.NewCode(lib.RandomCode)),
 	fx.Provide(infra.OpenDB, link.NewDal, newRouter),
+	fx.Invoke(func(db *sql.DB) error { return link.Migrate(context.Background(), db) }),
 	shortenlink.Module,
 	openlink.Module,
 	toplinks.Module,

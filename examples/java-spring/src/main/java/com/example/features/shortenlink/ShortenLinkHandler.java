@@ -1,6 +1,8 @@
 package com.example.features.shortenlink;
 
+import com.example.shared.lib.InvalidInput;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
@@ -18,7 +20,13 @@ public class ShortenLinkHandler {
     }
 
     public ServerResponse handle(ServerRequest request) throws Exception {
-        var url = request.body(Request.class).url();
-        return ServerResponse.status(HttpStatus.CREATED).body(shortenLink.shorten(url));
+        Request body;
+        try {
+            body = request.body(Request.class);
+        } catch (HttpMessageNotReadableException e) {
+            throw new InvalidInput("Send JSON with a string \"url\"");
+        }
+        if (body == null || body.url() == null) throw new InvalidInput("Send JSON with a string \"url\"");
+        return ServerResponse.status(HttpStatus.CREATED).body(shortenLink.run(body.url()));
     }
 }

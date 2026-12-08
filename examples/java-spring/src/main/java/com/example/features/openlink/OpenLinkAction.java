@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 record OpenLinkAction(LinkDal linkDal) {
 
-    String open(String code) {
+    String run(String code) {
         var link = linkDal.findByCode(code).orElseThrow(() -> new NotFound("No link " + code));
         linkDal.addClick(code);
         return link.url();

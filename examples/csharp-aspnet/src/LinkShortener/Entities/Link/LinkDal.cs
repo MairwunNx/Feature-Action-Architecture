@@ -1,7 +1,7 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
 
-namespace LinkShortener.Entities.Links;
+namespace LinkShortener.Entities.Link;
 
 internal interface ILinkDal
 {
