@@ -1,0 +1,24 @@
+{
+  "name": "faa-example-ts-bun",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "imports": {
+    "#app/*": "./src/app/*",
+    "#features/*": "./src/features/*",
+    "#entities/*": "./src/entities/*",
+    "#shared/*": "./src/shared/*"
+  },
+  "scripts": {
+    "start": "bun src/app/main.ts",
+    "test": "bun test",
+    "check": "tsc -p . && bun test"
+  },
+  "dependencies": {
+    "typed-inject": "5.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

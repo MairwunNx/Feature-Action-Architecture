@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/LinkShortener.fsproj" />
+  <Project Path="tests/LinkShortener.Tests.fsproj" />
+</Solution>

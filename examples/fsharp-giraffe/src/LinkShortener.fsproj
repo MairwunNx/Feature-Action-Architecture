@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- F# compiles files in this order, so a file only sees the layers listed above it -->
+  <ItemGroup>
+    <Compile Include="Shared/Infra/Config.fs" />
+    <Compile Include="Shared/Infra/Db.fs" />
+    <Compile Include="Shared/Lib/Errors.fs" />
+    <Compile Include="Shared/Lib/Code.fs" />
+    <Compile Include="Entities/Link/Model.fs" />
+    <Compile Include="Entities/Link/Dal.fs" />
+    <Compile Include="Features/ShortenLink/ShortenLinkAction.fs" />
+    <Compile Include="Features/ShortenLink/Api/Handler.fs" />
+    <Compile Include="Features/OpenLink/OpenLinkAction.fs" />
+    <Compile Include="Features/OpenLink/Api/Handler.fs" />
+    <Compile Include="Features/TopLinks/Db/Queries.fs" />
+    <Compile Include="Features/TopLinks/TopLinksAction.fs" />
+    <Compile Include="Features/TopLinks/Api/Handler.fs" />
+    <Compile Include="App/Composition.fs" />
+    <Compile Include="App/Server.fs" />
+    <Compile Include="App/Main.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Giraffe" Version="8.3.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>

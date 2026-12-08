@@ -1,0 +1,17 @@
+[package]
+name = "faa-example-rust-axum"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[dependencies]
+axum = "=0.8.9"
+getrandom = "=0.4.4"
+rusqlite = { version = "=0.43.0", features = ["bundled"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread"] }
+
+[dev-dependencies]
+serde_json = "=1.0.157"
+tower = { version = "=0.5.3", features = ["util"] }
