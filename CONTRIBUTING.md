@@ -15,7 +15,7 @@ This repository holds an architecture, not a library: the rules, the guide in th
 
 - **Any stack.** A rule describes what any backend can do. Code samples use the stack that shows the idea best, usually TypeScript.
 - **Two languages.** README.md and README.RU.md say the same thing, so a change to one changes the other in the same pull request.
-- **Examples** stay the link shortener: three features, one entity, two tests. Every example builds and passes its tests in CI.
+- **Examples** stay the link shortener: three features, one entity, a unit test of each action, and an end-to-end test. Every example builds and passes its tests in CI.
 - **Typography.** English uses curly quotes “ ” and ’, and an en dash with spaces ( – ), never an em dash. Russian uses «ёлочки», nested „лапки“, and an em dash with spaces ( — ). Neither uses a semicolon between clauses.
 - **Active voice.** Name who acts: the action, the handler, the app layer.
 

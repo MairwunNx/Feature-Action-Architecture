@@ -27,7 +27,7 @@ A service collects every scenario of its domain until nobody knows where a chang
 - 📂 **A change stays in one folder.** Everything about the top of links lives in `features/top-links/`: the action, the handler, and the query only it runs. You open one folder instead of a controller, a service, and a repository.
 - ⚡ **One action per scenario.** `shortenLink`, `openLink`, and `topLinks` replace the methods of a `LinkService`. An action is short, and its name says what it does.
 - 🔌 **Explicit dependencies.** An action declares what it needs in its parameters, and the app layer wires it. No global singletons, no hidden imports of the database.
-- 🧪 **Tests without mock frameworks.** Pass a fake DAL to the action and call it. No container, no server, no database.
+- 🧪 **Tests without mock frameworks.** Pass a hand-written fake DAL to the action and call it. No container, no server, no database.
 - 🧭 **One place for every piece of code.** Eight questions tell you where new code goes, so two developers put the same code in the same folder.
 - 🤖 **Rules an agent can follow.** The rules are short and checkable, and the [skills](#or-let-your-agent-do-it) teach Claude Code, Codex, Cursor, and others to write and review code by them.
 
@@ -54,7 +54,7 @@ Each layer imports only from the layers below it. A feature never imports anothe
 | 1 | **Slice by feature** | No global `services/`, `controllers/`, or `repositories/`. Code groups by the scenario it serves. |
 | 2 | **One action per scenario** | A function that does one job replaces a service with twenty methods. |
 | 3 | **Imports go down only** | `App → Features → Entities → Shared`. Never up, never sideways. |
-| 4 | **Data access lives where it’s used** | Generic CRUD sits in the entity. A query only one feature needs sits in that feature. |
+| 4 | **Data access lives where it’s used** | Generic CRUD sits in the entity. Every other query starts in the feature that runs it. |
 | 5 | **Dependencies are explicit** | An action gets its dependencies as parameters, and the app layer wires them. |
 
 ## One action, one test
@@ -73,48 +73,63 @@ export const createShortenLinkAction = (linkDal: LinkDal, newCode: NewCode, conf
 createShortenLinkAction.inject = ["linkDal", "newCode", "config"] as const;
 ```
 
-The handler only parses, calls, and responds:
+The handler only parses, calls, and responds. A body without a `url` gets 400:
 
 ```ts
 // features/shorten-link/api/handler.ts
 export const createShortenLinkHandler = (shortenLink: ShortenLink) => async (req: Request) => {
-  const { url } = (await req.json()) as { url: string };
-  return Response.json(await shortenLink(url), { status: 201 });
+  const body = (await req.json().catch(() => null)) as { url?: unknown } | null;
+  if (typeof body?.url !== "string") throw new InvalidInput('The body must be JSON like {"url": "https://example.com/"}');
+  return Response.json(await shortenLink(body.url), { status: 201 });
 };
 createShortenLinkHandler.inject = ["shortenLink"] as const;
 ```
 
-The app layer wires the layers bottom up. typed-inject passes the dependencies by position, in the order of `inject`:
+The app layer wires the layers bottom up, then creates the table. typed-inject passes the dependencies by position, in the order of `inject`:
 
 ```ts
 // app/container.ts
-export const createContainer = (config: Config = loadConfig()) =>
-  createInjector()
+export const createContainer = (config: Config = loadConfig()) => {
+  const container = createInjector()
     .provideValue("config", config)
     .provideFactory("db", openDb)
     .provideValue("newCode", () => newCode())
     .provideFactory("linkDal", createLinkDal)
     .provideFactory("shortenLink", createShortenLinkAction)
-    .provideFactory("shortenLinkHandler", createShortenLinkHandler);
+    .provideFactory("shortenLinkHandler", createShortenLinkHandler)
+    .provideFactory("openLink", createOpenLinkAction)
+    .provideFactory("openLinkHandler", createOpenLinkHandler)
+    .provideFactory("topLinksQuery", createTopLinksQuery)
+    .provideFactory("topLinks", createTopLinksAction)
+    .provideFactory("topLinksHandler", createTopLinksHandler);
+  migrateLinks(container.resolve("db"));
+  return container;
+};
 ```
 
-The test passes a fake DAL and a fixed code. No container, no server, no database:
+The test passes a hand-written fake DAL and a fixed code. No container, no server, no database:
 
 ```ts
 test("saves the URL under a new code", async () => {
-  const create = mock((code: string, url: string) => ({ code, url, clicks: 0 }));
-  const shortenLink = createShortenLinkAction({ create } as unknown as LinkDal, () => "abc123", config);
+  const saved: Link[] = [];
+  const linkDal = {
+    create: (code: string, url: string) => {
+      saved.push({ code, url, clicks: 0 });
+      return { code, url, clicks: 0 };
+    },
+  } as LinkDal;
+  const shortenLink = createShortenLinkAction(linkDal, () => "abc123", config);
 
   expect(await shortenLink("https://example.com/a/long/path")).toEqual({ code: "abc123", shortUrl: "https://s.example/abc123" });
-  expect(create).toHaveBeenCalledWith("abc123", "https://example.com/a/long/path");
+  expect(saved).toEqual([{ code: "abc123", url: "https://example.com/a/long/path", clicks: 0 }]);
 });
 ```
 
-The whole example, with `open-link`, `top-links`, and an end-to-end test, lives in [examples/ts-bun](examples/ts-bun).
+The whole example, with `open-link`, `top-links`, and an end-to-end test that runs the handlers, the DAL, and the query against an in-memory database, lives in [examples/ts-bun](examples/ts-bun).
 
 ## Examples in nine stacks
 
-Every example is the same link shortener: three features, one entity, a unit test, and an end-to-end test. CI builds and tests each of them on every push.
+Every example is the same link shortener: three features, one entity, a unit test of each action, and an end-to-end test. CI builds and tests each of them on every push.
 
 | Stack | DI | Example |
 |---|---|---|
@@ -160,7 +175,7 @@ npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
 
 - 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** – an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor, and others loaded, and tests it in CI. Bun, TypeScript, and typed-inject.
 - 💓 **[Coinbeat](https://github.com/MairwunNx/coinbeat)** – live crypto rates and charts as a widget in Telegram chats. Bun, TypeScript, and typed-inject.
-- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** – skeen and sing-box on a Keenetic router, live in the macOS menu bar. SwiftUI and The Composable Architecture, laid out by FAA.
+- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** – skeen and sing-box on a Keenetic router, live in the macOS menu bar. FAA applied to a client app: SwiftUI and The Composable Architecture in `App`, `Features`, `Entities`, and `Shared`.
 - 🌶️ **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** – a joke Telegram bot that measures you every day and ranks the chat. Go and uber/fx.
 - 🌶️ **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** – the API behind it: daily sizes, leaderboards, seasons, and achievements. Bun, TypeScript, MongoDB, and typed-inject.
 
@@ -176,7 +191,8 @@ The [wiki](https://github.com/MairwunNx/Feature-Action-Architecture/wiki) holds 
 - [Layers](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Layers), [Structure](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Structure), and [Where code goes](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Where-code-goes): what each layer holds, the files of a feature and an entity, and eight questions for new code.
 - [Dependency injection](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Dependency-injection) and [Testing](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Testing): how to wire actions in each stack, and how to test them.
 - [Anti-patterns](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Anti-patterns) and [Migrating](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Migrating): what to avoid, and how to split a service into actions.
-- [Comparison](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Comparison) and [Tradeoffs](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Tradeoffs): FAA next to layered architecture, Clean Architecture, and Vertical Slice Architecture, and when to bend the rules.
+- [Comparison](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Comparison): FAA next to layered architecture, Clean Architecture, and Vertical Slice Architecture.
+- [Edge cases](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Edge-cases) and [Tradeoffs](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Tradeoffs): where transactions, side effects, jobs, and caching go, and when to bend the rules.
 
 ## Related projects
 

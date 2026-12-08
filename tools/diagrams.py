@@ -300,12 +300,12 @@ def split(theme):
 
 
 WHERE = [
-    ("A pure helper: dates, math, encoding", "shared", "shared/lib/"),
-    ("A driver, the config, the logger", "shared", "shared/infra/"),
+    ("A pure helper that knows no domain term", "shared", "shared/lib/"),
+    ("A driver, the config, a port such as a mailer", "shared", "shared/infra/"),
     ("An HTTP primitive or a reusable middleware", "shared", "shared/api/"),
     ("The DB schema or generic CRUD of one entity", "entities", "entities/{name}/model, dal"),
-    ("Domain logic of one entity that 2+ features use", "entities", "entities/{name}/lib/"),
-    ("A query that only one feature needs", "features", "features/{name}/db/"),
+    ("Domain logic or a query 2+ features use", "entities", "entities/{name}/lib/"),
+    ("A query one feature needs, even a simple filter", "features", "features/{name}/db/"),
     ("Parse a request, call the action, respond", "features", "features/{name}/api/handler"),
     ("The business scenario itself", "features", "features/{name}/{verb}.action"),
 ]

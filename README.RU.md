@@ -27,7 +27,7 @@
 - 📂 **Правка живёт в одной папке.** Всё про топ ссылок лежит в `features/top-links/`: действие, обработчик и запрос, который нужен только ему. Вы открываете одну папку, а не контроллер, сервис и репозиторий.
 - ⚡ **Одно действие на сценарий.** `shortenLink`, `openLink` и `topLinks` заменяют методы `LinkService`. Действие короткое, и имя говорит, что оно делает.
 - 🔌 **Явные зависимости.** Действие объявляет, что ему нужно, в своих параметрах, а слой app его собирает. Никаких глобальных синглтонов и скрытых импортов базы.
-- 🧪 **Тесты без мок-фреймворков.** Передайте действию фейковый DAL и вызовите его. Без контейнера, без сервера, без базы.
+- 🧪 **Тесты без мок-фреймворков.** Передайте действию фейковый DAL, написанный вручную, и вызовите его. Без контейнера, без сервера, без базы.
 - 🧭 **У каждого кода есть своё место.** Восемь вопросов подсказывают, куда положить новый код, поэтому два разработчика кладут один и тот же код в одну и ту же папку.
 - 🤖 **Правила, которым следует агент.** Правила короткие и проверяемые, а [скиллы](#или-поручите-это-агенту) учат Claude Code, Codex, Cursor и другие агенты писать и ревьюить код по ним.
 
@@ -54,7 +54,7 @@
 | 1 | **Режьте по фичам** | Никаких глобальных `services/`, `controllers/` и `repositories/`. Код группируется по сценарию, которому служит. |
 | 2 | **Одно действие на сценарий** | Функция с одной задачей вместо сервиса с двадцатью методами. |
 | 3 | **Импорты только вниз** | `App → Features → Entities → Shared`. Никогда вверх и никогда вбок. |
-| 4 | **Доступ к данным там, где он нужен** | Общий CRUD лежит в сущности. Запрос, который нужен одной фиче, лежит в этой фиче. |
+| 4 | **Доступ к данным там, где он нужен** | Общий CRUD лежит в сущности. Любой другой запрос начинается в фиче, которая его выполняет. |
 | 5 | **Зависимости явные** | Действие получает зависимости параметрами, а слой app их связывает. |
 
 ## Одно действие, один тест
@@ -73,48 +73,63 @@ export const createShortenLinkAction = (linkDal: LinkDal, newCode: NewCode, conf
 createShortenLinkAction.inject = ["linkDal", "newCode", "config"] as const;
 ```
 
-Обработчик только разбирает запрос, вызывает действие и отвечает:
+Обработчик только разбирает запрос, вызывает действие и отвечает. На тело без `url` он отвечает 400:
 
 ```ts
 // features/shorten-link/api/handler.ts
 export const createShortenLinkHandler = (shortenLink: ShortenLink) => async (req: Request) => {
-  const { url } = (await req.json()) as { url: string };
-  return Response.json(await shortenLink(url), { status: 201 });
+  const body = (await req.json().catch(() => null)) as { url?: unknown } | null;
+  if (typeof body?.url !== "string") throw new InvalidInput('The body must be JSON like {"url": "https://example.com/"}');
+  return Response.json(await shortenLink(body.url), { status: 201 });
 };
 createShortenLinkHandler.inject = ["shortenLink"] as const;
 ```
 
-Слой app связывает слои снизу вверх. typed-inject передаёт зависимости по позиции, в порядке `inject`:
+Слой app связывает слои снизу вверх, а потом создаёт таблицу. typed-inject передаёт зависимости по позиции, в порядке `inject`:
 
 ```ts
 // app/container.ts
-export const createContainer = (config: Config = loadConfig()) =>
-  createInjector()
+export const createContainer = (config: Config = loadConfig()) => {
+  const container = createInjector()
     .provideValue("config", config)
     .provideFactory("db", openDb)
     .provideValue("newCode", () => newCode())
     .provideFactory("linkDal", createLinkDal)
     .provideFactory("shortenLink", createShortenLinkAction)
-    .provideFactory("shortenLinkHandler", createShortenLinkHandler);
+    .provideFactory("shortenLinkHandler", createShortenLinkHandler)
+    .provideFactory("openLink", createOpenLinkAction)
+    .provideFactory("openLinkHandler", createOpenLinkHandler)
+    .provideFactory("topLinksQuery", createTopLinksQuery)
+    .provideFactory("topLinks", createTopLinksAction)
+    .provideFactory("topLinksHandler", createTopLinksHandler);
+  migrateLinks(container.resolve("db"));
+  return container;
+};
 ```
 
-Тест передаёт фейковый DAL и фиксированный код. Без контейнера, без сервера, без базы:
+Тест передаёт написанный вручную фейковый DAL и фиксированный код. Без контейнера, без сервера, без базы:
 
 ```ts
 test("saves the URL under a new code", async () => {
-  const create = mock((code: string, url: string) => ({ code, url, clicks: 0 }));
-  const shortenLink = createShortenLinkAction({ create } as unknown as LinkDal, () => "abc123", config);
+  const saved: Link[] = [];
+  const linkDal = {
+    create: (code: string, url: string) => {
+      saved.push({ code, url, clicks: 0 });
+      return { code, url, clicks: 0 };
+    },
+  } as LinkDal;
+  const shortenLink = createShortenLinkAction(linkDal, () => "abc123", config);
 
   expect(await shortenLink("https://example.com/a/long/path")).toEqual({ code: "abc123", shortUrl: "https://s.example/abc123" });
-  expect(create).toHaveBeenCalledWith("abc123", "https://example.com/a/long/path");
+  expect(saved).toEqual([{ code: "abc123", url: "https://example.com/a/long/path", clicks: 0 }]);
 });
 ```
 
-Весь пример, с `open-link`, `top-links` и сквозным тестом, лежит в [examples/ts-bun](examples/ts-bun).
+Весь пример, с `open-link`, `top-links` и сквозным тестом, который гоняет обработчики, DAL и запрос на базе в памяти, лежит в [examples/ts-bun](examples/ts-bun).
 
 ## Примеры на девяти стеках
 
-Каждый пример — тот же сокращатель ссылок: три фичи, одна сущность, модульный тест и сквозной тест. CI собирает и тестирует каждый из них на каждый пуш.
+Каждый пример — тот же сокращатель ссылок: три фичи, одна сущность, модульный тест на каждое действие и сквозной тест. CI собирает и тестирует каждый из них на каждый пуш.
 
 | Стек | DI | Пример |
 |---|---|---|
@@ -156,11 +171,11 @@ Codex, OpenCode, Cursor и Gemini CLI читают скиллы из `.agents/sk
 npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
 ```
 
-## Perfectly used in
+## Где уже используется
 
 - 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** — рентген для агентских харнессов: показывает, что загрузили Claude Code, Codex, Cursor и другие, и проверяет это в CI. Bun, TypeScript и typed-inject.
 - 💓 **[Coinbeat](https://github.com/MairwunNx/coinbeat)** — живые курсы криптовалют и графики виджетом прямо в чатах Telegram. Bun, TypeScript и typed-inject.
-- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** — skeen и sing-box на роутере Keenetic, вживую в строке меню macOS. SwiftUI и The Composable Architecture, разложенные по FAA.
+- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** — skeen и sing-box на роутере Keenetic, вживую в строке меню macOS. FAA в клиентском приложении: SwiftUI и The Composable Architecture в `App`, `Features`, `Entities` и `Shared`.
 - 🌶️ **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** — шуточный бот для Telegram: каждый день измеряет и строит рейтинг чата. Go и uber/fx.
 - 🌶️ **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** — его API: ежедневные размеры, лидерборды, сезоны и ачивки. Bun, TypeScript, MongoDB и typed-inject.
 
@@ -176,7 +191,8 @@ FAA переносит [Feature-Sliced Design](https://feature-sliced.design/), 
 - [Layers](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Layers), [Structure](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Structure) и [Where code goes](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Where-code-goes): что держит каждый слой, файлы фичи и сущности, восемь вопросов для нового кода.
 - [Dependency injection](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Dependency-injection) и [Testing](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Testing): как связывать действия на каждом стеке и как их тестировать.
 - [Anti-patterns](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Anti-patterns) и [Migrating](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Migrating): чего избегать и как разрезать сервис на действия.
-- [Comparison](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Comparison) и [Tradeoffs](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Tradeoffs): FAA рядом со слоёной архитектурой, Clean Architecture и Vertical Slice Architecture, и когда правила можно гнуть.
+- [Comparison](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Comparison): FAA рядом со слоёной архитектурой, Clean Architecture и Vertical Slice Architecture.
+- [Edge cases](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Edge-cases) и [Tradeoffs](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Tradeoffs): куда идут транзакции, побочные эффекты, фоновые задачи и кэш, и когда правила можно гнуть.
 
 ## Связанные проекты
 

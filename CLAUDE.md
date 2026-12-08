@@ -28,9 +28,9 @@ The guide lives in the wiki, a git repository of its own. There are no releases:
 
 1. **Slice by feature.** No global `services/`, `controllers/`, or `repositories/`.
 2. **One action per scenario.** A function, or a class with one public method, that does one job.
-3. **Imports go down only:** App → Features → Entities → Shared. No feature imports a feature, no entity an entity.
-4. **Data access lives where it’s used.** Generic CRUD in the entity DAL, a query only one feature runs in that feature’s `db/`.
-5. **Dependencies are explicit.** Factory or constructor parameters, wired in `app/`.
+3. **Imports go down only:** App → Features → Entities → Shared. No feature imports a feature, no entity an entity. SQL that joins two tables is not an import. A marked `FAA exception` comment allows a narrow break when no other way works.
+4. **Data access lives where it’s used.** Create, read by id or by a unique key, update, and delete in the entity DAL. Every other query, even a simple filter, in the `db/` of the feature that runs it, and in `entities/{name}/lib/queries` once a second feature needs it.
+5. **Dependencies are explicit.** Factory or constructor parameters, wired in `app/`. An action gets DALs, queries, the config, and ports from `shared/infra/`, never another action.
 
 The `faa` skill holds the full rules. When the README, the wiki, the skills, and an example disagree, fix all of them in one change.
 
