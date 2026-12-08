@@ -1,0 +1,139 @@
+name: Examples
+
+# Builds and tests every example on every push, so the code the docs show keeps working.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: examples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ts-bun:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/ts-bun
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: examples/ts-bun/package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+
+  go-gin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/go-gin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: examples/go-gin/go.mod
+          cache-dependency-path: examples/go-gin/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  kotlin-spring:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/kotlin-spring
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew build
+
+  java-spring:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/java-spring
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: examples/java-spring/pom.xml
+      - run: ./mvnw -B verify
+
+  python-django:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/python-django
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked
+      - run: uv run manage.py test
+
+  csharp-aspnet:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/csharp-aspnet
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: examples/csharp-aspnet/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore
+      - run: dotnet test --no-build
+
+  fsharp-giraffe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/fsharp-giraffe
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: examples/fsharp-giraffe/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet test
+
+  php-laravel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/php-laravel
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: mbstring, pdo_sqlite
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress
+      - run: composer test
+
+  rust-axum:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/rust-axum
+    steps:
+      - uses: actions/checkout@v7
+      # rustup reads rust-toolchain.toml and installs that toolchain with clippy and rustfmt.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: examples/rust-axum
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
