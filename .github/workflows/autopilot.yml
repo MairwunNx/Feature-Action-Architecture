@@ -1,0 +1,56 @@
+name: Autopilot
+
+# On the first day of every month Claude moves the examples to the newest stable versions and checks each of them.
+# “Autopilot” in CLAUDE.md explains what a run decides alone.
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      # The toolchains the examples pin today. A run that moves one installs the new one itself, as the skill says.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: examples/ts-bun/package.json
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: examples/go-gin/go.mod
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: astral-sh/setup-uv@v10
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: examples/csharp-aspnet/global.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: mbstring, pdo_sqlite
+          tools: composer:v2
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          claude_args: >-
+            --model claude-opus-5-5
+            --permission-mode bypassPermissions
+          prompt: |
+            You are the autopilot of Feature-Action Architecture. You run unattended in GitHub Actions with the owner’s standing go-ahead. Nobody will answer questions, so decide as CLAUDE.md and the skill say.
+
+            Run /update-deps. If nothing was behind, stop without a commit. Never print a secret. End with the report the skill describes.
