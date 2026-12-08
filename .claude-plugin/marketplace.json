@@ -1,0 +1,15 @@
+{
+  "name": "faa",
+  "description": "The Feature-Action Architecture plugin for Claude Code",
+  "owner": {
+    "name": "Pavel Erokhin",
+    "url": "https://github.com/MairwunNx"
+  },
+  "plugins": [
+    {
+      "name": "faa",
+      "source": "./plugins/faa",
+      "description": "Write, migrate, and review backends on Feature-Action Architecture."
+    }
+  ]
+}

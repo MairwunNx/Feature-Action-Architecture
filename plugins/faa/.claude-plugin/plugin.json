@@ -1,0 +1,19 @@
+{
+  "name": "faa",
+  "displayName": "Feature-Action Architecture",
+  "description": "Write, migrate, and review backends on Feature-Action Architecture: the faa skill and the faa-setup, faa-new, faa-migrate, and faa-review commands.",
+  "author": {
+    "name": "Pavel Erokhin",
+    "url": "https://github.com/MairwunNx"
+  },
+  "homepage": "https://github.com/MairwunNx/Feature-Action-Architecture/wiki",
+  "repository": "https://github.com/MairwunNx/Feature-Action-Architecture",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "backend",
+    "feature-sliced-design",
+    "faa",
+    "dependency-injection"
+  ]
+}
