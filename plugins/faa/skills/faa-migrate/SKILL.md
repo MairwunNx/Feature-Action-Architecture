@@ -16,7 +16,7 @@ If the line above shows nothing, or the placeholder as it is, take the request f
 
 ## 1. Read
 
-- Load the `faa` skill, then `references/structure.md`, `references/dependency-injection.md`, `references/anti-patterns.md`, and the section of the project’s stack in `references/stacks.md`.
+- Load the `faa` skill, then `references/structure.md`, `references/dependency-injection.md`, `references/anti-patterns.md`, `references/testing.md`, and the section of the project’s stack in `references/stacks.md`.
 - Read the code you move and everything that calls it. Find the tests that cover it and how to run them.
 - If the project has no FAA layout yet, the first migration creates `app/`, `features/`, `entities/`, and `shared/` next to the old folders. Old and new code live side by side until the last service moves.
 
@@ -27,11 +27,12 @@ List every method of the service, controller, or repository, with its callers, a
 | Kind | Goes to |
 |---|---|
 | A scenario a client triggers | `features/{name}/{verb}.action`, one feature each |
-| Generic CRUD of one entity | `entities/{name}/dal` |
-| Domain logic 2+ features share | `entities/{name}/lib/` |
-| A query only one scenario runs | `features/{name}/db/` |
-| A pure helper, a driver, the config | `shared/lib/`, `shared/infra/` |
-| A cron, a queue consumer | the mechanics to `shared/infra/` and `app/`, the business step to an action |
+| Create, read by id or by a unique key, update, delete of one entity | `entities/{name}/dal` |
+| Domain logic or a query 2+ features share | `entities/{name}/lib/` |
+| A query only one scenario runs, even a simple filter | `features/{name}/db/` |
+| A technical helper that knows no domain term, a driver, a port such as a mailer, the config | `shared/lib/`, `shared/infra/` |
+| Table creation inside the repository | the entity’s schema or migration, run by `app/` or the migration tool |
+| A cron job, a queue consumer, a CLI command | an action in a feature named after its verb, the trigger as a thin adapter in that feature, the scheduler or queue client in `shared/infra/`, registered in `app/` |
 
 Show the plan: the new folders and files, where each method goes, what the wiring in `app/` gets, and the order of the steps. Wait for the user’s go-ahead when the plan touches more than one service. Note the bugs you find in the old code, and fix none of them without asking.
 
@@ -45,7 +46,7 @@ Each step keeps the build and the tests green:
 4. **Wiring:** register each action and handler in `app/` in layer order. Replace global singletons and hidden imports with parameters.
 5. **Delete** the empty service, repository, and controller once nothing calls them.
 
-Run the tests after each step. Add a unit test for each new action when the old code had none for it.
+Run the tests after each step. Add a unit test for each new action when the old code had none for it, as `references/testing.md` says.
 
 ## 4. Check and report
 
