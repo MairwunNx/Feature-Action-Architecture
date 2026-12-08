@@ -138,10 +138,16 @@ Add Feature-Action Architecture to this project: follow https://raw.githubuserco
 
 Агент установит скиллы FAA и добавит одну строку в ваш `AGENTS.md` или `CLAUDE.md`. Потом он предложит перенести ваш первый сервис на действия. Каждое изменение он покажет до того, как его внести. Страница [AI agents](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/AI-agents) описывает Claude Code, OpenCode, Codex, Gemini CLI и Cursor.
 
-В Claude Code плагин ставится сразу:
+В Claude Code плагин ставится сразу, и он включится во всех ваших проектах:
 
 ```sh
 claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture
+```
+
+Или **только в этом проекте**: плагин попадёт в `.claude/settings.json`, и команда получит его через git:
+
+```sh
+claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture --scope project
 ```
 
 ## Perfectly used in

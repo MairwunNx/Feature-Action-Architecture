@@ -138,10 +138,16 @@ Add Feature-Action Architecture to this project: follow https://raw.githubuserco
 
 The agent installs the FAA skills and adds one line to your `AGENTS.md` or `CLAUDE.md`. Then it offers to move your first service to actions. It shows you each change before it makes it. [AI agents](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/AI-agents) covers Claude Code, OpenCode, Codex, Gemini CLI, and Cursor.
 
-In Claude Code, install the plugin straight away:
+In Claude Code, install the plugin straight away. This turns it on in all your projects:
 
 ```sh
 claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture
+```
+
+Or **only in this project**: the plugin lands in `.claude/settings.json`, and your team gets it through git:
+
+```sh
+claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture --scope project
 ```
 
 ## Perfectly used in
