@@ -150,6 +150,12 @@ claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture
 claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture --scope project
 ```
 
+Codex, OpenCode, Cursor и Gemini CLI читают скиллы из `.agents/skills/`. Когда команда спросит про агентов, не выбирайте Claude Code, если у него уже есть плагин:
+
+```sh
+npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
+```
+
 ## Perfectly used in
 
 - 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** — рентген для агентских харнессов: показывает, что загрузили Claude Code, Codex, Cursor и другие, и проверяет это в CI. Bun, TypeScript и typed-inject.

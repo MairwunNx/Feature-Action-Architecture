@@ -150,6 +150,12 @@ Or **only in this project**: the plugin lands in `.claude/settings.json`, and yo
 claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture --scope project
 ```
 
+Codex, OpenCode, Cursor, and Gemini CLI read the skills from `.agents/skills/`. When the command asks for the agents, leave out Claude Code if it has the plugin:
+
+```sh
+npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
+```
+
 ## Perfectly used in
 
 - 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** – an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor, and others loaded, and tests it in CI. Bun, TypeScript, and typed-inject.
