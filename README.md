@@ -1,367 +1,174 @@
-# 🍕 Feature-Action Architecture (FAA)
+# 🍕 Feature-Action Architecture
 
-> **Slice your backend into features. Replace services with actions. Keep it clean.**
+![Feature-Action Architecture: slice the backend by feature, one action per scenario. The source tree of a link shortener, each layer in its colour](docs/social/banner.webp)
 
-FAA is a backend adaptation of [Feature-Sliced Design](https://feature-sliced.design/) — an architecture where code is organized by **business domain** (vertical slices), and business logic lives in isolated **action functions** instead of monolithic service classes.
+<p align="center">
+  <a href="https://github.com/MairwunNx/Feature-Action-Architecture/actions/workflows/examples.yml"><img alt="Examples" src="https://img.shields.io/github/actions/workflow/status/MairwunNx/Feature-Action-Architecture/examples.yml?branch=master&label=examples"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/MairwunNx/Feature-Action-Architecture"></a>
+  <img alt="Stacks: 9" src="https://img.shields.io/badge/stacks-TS%20%7C%20Go%20%7C%20Kotlin%20%7C%20Java%20%7C%20Python%20%7C%20C%23%20%7C%20F%23%20%7C%20PHP%20%7C%20Rust-8250df">
+  <img alt="Languages: English, Russian" src="https://img.shields.io/badge/languages-en%20%7C%20ru-blue">
+</p>
 
-It's not tied to any language or paradigm. Use FP, OOP, or whatever works for you.
-All examples here are in TypeScript + functional style, but the ideas are universal.
+<a href="https://cursor.com/link/prompt?text=Add%20Feature-Action%20Architecture%20to%20this%20project%3A%20follow%20https%3A%2F%2Fraw.githubusercontent.com%2FMairwunNx%2FFeature-Action-Architecture%2Fmaster%2FSETUP.md"><img alt="Add FAA in Cursor" src="https://img.shields.io/badge/Add%20FAA%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white"></a>
 
-[![🇷🇺 Читать на русском](https://img.shields.io/badge/%F0%9F%87%B7%F0%9F%87%BA-%D0%A7%D0%B8%D1%82%D0%B0%D1%82%D1%8C%20%D0%BD%D0%B0%20%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%BC-blue)](./README.RU.md)
+🍕 **Feature-Action Architecture** (FAA) is an architecture for backends. You slice the code by feature instead of by technical role, and each user scenario becomes one action: a function that gets its dependencies explicitly. FAA fits any language and any framework.
 
----
+[Русская версия](README.RU.md)
 
-## 📖 Table of Contents
+A service collects every scenario of its domain until nobody knows where a change belongs. FAA splits it: each scenario gets a feature folder with one action, and the entity keeps only CRUD.
 
-- [🍕 Feature-Action Architecture (FAA)](#-feature-action-architecture-faa)
-  - [📖 Table of Contents](#-table-of-contents)
-  - [😩 The Problem](#-the-problem)
-  - [🤔 What is FAA?](#-what-is-faa)
-  - [🎯 Core Principles](#-core-principles)
-  - [🏗️ Layer Hierarchy](#️-layer-hierarchy)
-  - [📁 Project Structure](#-project-structure)
-  - [⚡ Quick Example](#-quick-example)
-    - [The Flow](#the-flow)
-  - [🚦 Dependency Rules](#-dependency-rules)
-  - [🔗 Connect FAA to Your Project](#-connect-faa-to-your-project)
-    - [1) Link to this repository](#1-link-to-this-repository)
-    - [2) Add FAA as a git submodule (recommended)](#2-add-faa-as-a-git-submodule-recommended)
-  - [📚 Learn More](#-learn-more)
-    - [Language Examples](#language-examples)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/split-dark.svg">
+  <img alt="Before: one LinkService class holds shorten, open, top, validation, code generation, a ranking query, and a weekly digest. After: three features, shorten-link, open-link, and top-links, each with one action, and the link entity with only create, findByCode, and addClick" src="docs/images/split-light.svg">
+</picture>
 
----
+## What you get
 
-## 😩 The Problem
+- 📂 **A change stays in one folder.** Everything about the top of links lives in `features/top-links/`: the action, the handler, and the query only it runs. You open one folder instead of a controller, a service, and a repository.
+- ⚡ **One action per scenario.** `shortenLink`, `openLink`, and `topLinks` replace the methods of a `LinkService`. An action is short, and its name says what it does.
+- 🔌 **Explicit dependencies.** An action declares what it needs in its parameters, and the app layer wires it. No global singletons, no hidden imports of the database.
+- 🧪 **Tests without mock frameworks.** Pass a fake DAL to the action and call it. No container, no server, no database.
+- 🧭 **One place for every piece of code.** Eight questions tell you where new code goes, so two developers put the same code in the same folder.
+- 🤖 **Rules an agent can follow.** The rules are short and checkable, and the [skills](#or-let-your-agent-do-it) teach Claude Code, Codex, Cursor, and others to write and review code by them.
 
-Traditional backend architecture gives you horizontal layers:
+## Four layers
 
-```
-src/
-├── controllers/    # Thin wrappers that call services
-├── services/       # god objects that do everything
-├── repositories/   # Data access, often duplicating service logic
-└── models/         # Schemas, far away from the code that uses them
-```
+Each layer imports only from the layers below it. A feature never imports another feature, and an entity never imports another entity.
 
-As the project grows:
-- `UserService` becomes a 500-line monster handling auth, profiles, settings, notifications...
-- Repositories duplicate service logic or become pass-through wrappers
-- Adding a feature means touching 4+ directories
-- Nobody knows whether a query belongs in a service or repository
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/layers-dark.svg">
+  <img alt="The four layers: App assembles everything, Features hold one user scenario each, Entities own domain data and CRUD, Shared holds infrastructure and helpers. Imports go down only, never sideways between features or between entities" src="docs/images/layers-light.svg">
+</picture>
 
-**Sound familiar?**
-
----
-
-## 🤔 What is FAA?
-
-FAA flips the traditional approach:
-
-| Traditional | FAA |
+| Layer | What it holds |
 |---|---|
-| Organize by **technical role** (controllers, services...) | Organize by **business domain** (auth, leaderboard...) |
-| `UserService` class with 20 methods | `loginAction`, `getProfileAction` — one function, one job |
-| Repositories with ambiguous boundaries | Data access lives where it's used |
-| Implicit dependencies via imports | Explicit dependencies via factories + DI |
+| 🏗️ **App** | The DI wiring, the routes, the server, the error mapping |
+| ⚡ **Features** | One user scenario each: the action, the HTTP handler, the queries only this feature runs |
+| 📦 **Entities** | Domain data: the model, the generic CRUD (the DAL), domain logic that several features share |
+| 🔧 **Shared** | Infrastructure and helpers: the DB driver, the config, the logger, pure functions |
 
----
+## Five rules
 
-## 🎯 Core Principles
-
-| # | Principle | TL;DR |
+| # | Rule | What it means |
 |---|---|---|
-| 1 | 🍕 **Slice, don't layer** | No global `services/`, `controllers/`, `repositories/`. Organize by feature. |
-| 2 | ⚡ **Actions over Services** | No `UserService` class. Write `loginAction` — one function, one job. |
-| 3 | ⬇️ **Strict downward flow** | `App → Features → Entities → Shared`. Never up. Never sideways. |
-| 4 | 📍 **Localize data access** | Generic CRUD → Entities. Complex queries → the Feature that needs them. |
-| 5 | 🔌 **Explicit dependencies** | Factory functions + DI. No hidden globals. |
+| 1 | **Slice by feature** | No global `services/`, `controllers/`, or `repositories/`. Code groups by the scenario it serves. |
+| 2 | **One action per scenario** | A function that does one job replaces a service with twenty methods. |
+| 3 | **Imports go down only** | `App → Features → Entities → Shared`. Never up, never sideways. |
+| 4 | **Data access lives where it’s used** | Generic CRUD sits in the entity. A query only one feature needs sits in that feature. |
+| 5 | **Dependencies are explicit** | An action gets its dependencies as parameters, and the app layer wires them. |
 
----
+## One action, one test
 
-## 🏗️ Layer Hierarchy
+A link shortener in TypeScript with Bun and [typed-inject](https://github.com/nicojs/typed-inject). The action saves a URL under a new code:
 
-```mermaid
-graph TD
-    APP["🏗️ App<br/>Assembly · DI · Routing"] --> FEATURES
-    FEATURES["⚡ Features<br/>Business Scenarios"] --> ENTITIES
-    ENTITIES["📦 Entities<br/>Domain Data · CRUD"] --> SHARED
-    SHARED["🔧 Shared<br/>Infra · Utilities"]
-
-    style APP fill:#e1f5fe,stroke:#0288d1
-    style FEATURES fill:#f3e5f5,stroke:#7b1fa2
-    style ENTITIES fill:#e8f5e9,stroke:#388e3c
-    style SHARED fill:#fff3e0,stroke:#f57c00
+```ts
+// features/shorten-link/shorten-link.action.ts
+export const createShortenLinkAction = (linkDal: LinkDal, newCode: NewCode, config: Config) => async (url: string) => {
+  if (!URL.canParse(url) || !["http:", "https:"].includes(new URL(url).protocol)) {
+    throw new InvalidInput("Only http and https links can be shortened");
+  }
+  const link = linkDal.create(newCode(), url);
+  return { code: link.code, shortUrl: `${config.baseUrl}/${link.code}` };
+};
+createShortenLinkAction.inject = ["linkDal", "newCode", "config"] as const;
 ```
 
-| Layer | What it does | What it contains |
-|---|---|---|
-| **🏗️ App** | Assembles everything | Server init, DI container, router, middleware wiring (auth guards, rate limiting, etc.) |
-| **⚡ Features** | Implements use cases | Actions, HTTP handlers, feature-specific queries |
-| **📦 Entities** | Owns domain data | DB models, CRUD (DAL), reusable domain logic |
-| **🔧 Shared** | Provides tools | Logger, DB drivers, config, HTTP utils, pure helpers, reusable middleware |
+The handler only parses, calls, and responds:
 
-> [!IMPORTANT]
-> Each layer can only import from layers **below** it. Never up, never sideways.
-
----
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                          # 🏗️ Assembly
-│   ├── container.ts              # DI wiring
-│   ├── routes.ts                 # Registers routes from features
-│   └── server.ts                 # Server init & lifecycle
-│
-├── features/                     # ⚡ Business Scenarios
-│   ├── auth/
-│   │   ├── api/handler.ts        # HTTP layer
-│   │   ├── login.action.ts       # Business logic (THE action)
-│   │   ├── lib/                  # Feature-local helpers
-│   │   ├── types.ts
-│   │   └── index.ts              # Public API
-│   │
-│   ├── leaderboard/
-│   │   ├── race/                 # Sub-feature (independent!)
-│   │   │   ├── api/handler.ts
-│   │   │   ├── db/pipelines.ts   # Feature-specific queries
-│   │   │   ├── get-race.action.ts
-│   │   │   └── index.ts
-│   │   └── ladder/
-│   │       └── ...
-│   └── ...
-│
-├── entities/                     # 📦 Domain Data
-│   ├── user/
-│   │   ├── model.ts              # DB schema
-│   │   ├── dal.ts                # Generic CRUD
-│   │   ├── lib/                  # Reusable domain logic
-│   │   │   ├── queries.ts        # Complex reads (getOrCreate)
-│   │   │   ├── commands.ts       # Complex writes (updatePrivacy)
-│   │   │   └── helpers.ts        # Pure functions (normalizeName)
-│   │   └── types.ts
-│   └── ...
-│
-└── shared/                       # 🔧 Infrastructure
-    ├── api/                      # HTTP primitives (errors, responses, middleware)
-    ├── lib/                      # Pure functions (datetime, encoding)
-    └── infra/                    # Drivers (DB, logger, config)
+```ts
+// features/shorten-link/api/handler.ts
+export const createShortenLinkHandler = (shortenLink: ShortenLink) => async (req: Request) => {
+  const { url } = (await req.json()) as { url: string };
+  return Response.json(await shortenLink(url), { status: 201 });
+};
+createShortenLinkHandler.inject = ["shortenLink"] as const;
 ```
 
-> [!TIP]
-> Feature groups like `leaderboard/` are just folders for organization. Each subfolder (`race/`, `ladder/`) is an **independent feature** — no cross-imports allowed.
+The app layer wires the layers bottom up. typed-inject passes the dependencies by position, in the order of `inject`:
 
----
-
-## ⚡ Quick Example
-
-### The Flow
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant H as Handler
-    participant A as Action
-    participant E as Entity DAL
-    participant DB as Database
-
-    C->>H: POST /api/auth/login
-    H->>A: loginAction(data)
-    A->>E: userDal.findById(id)
-    E->>DB: SELECT ...
-    DB-->>E: User row
-    E-->>A: User object
-    A-->>H: { token, user }
-    H-->>C: 200 { data: { token, user } }
+```ts
+// app/container.ts
+export const createContainer = (config: Config = loadConfig()) =>
+  createInjector()
+    .provideValue("config", config)
+    .provideFactory("db", openDb)
+    .provideValue("newCode", () => newCode())
+    .provideFactory("linkDal", createLinkDal)
+    .provideFactory("shortenLink", createShortenLinkAction)
+    .provideFactory("shortenLinkHandler", createShortenLinkHandler);
 ```
 
-<details>
-<summary>📦 <b>Entity — User DAL</b></summary>
+The test passes a fake DAL and a fixed code. No container, no server, no database:
 
-```typescript
-// entities/user/dal.ts
-import { UserModel } from "./model";
+```ts
+test("saves the URL under a new code", async () => {
+  const create = mock((code: string, url: string) => ({ code, url, clicks: 0 }));
+  const shortenLink = createShortenLinkAction({ create } as unknown as LinkDal, () => "abc123", config);
 
-export const createUserDal = () => ({
-  findById: (id: number) =>
-    UserModel.findOne({ user_id: id }).lean(),
-
-  create: (userId: number, username?: string) =>
-    UserModel.create({ user_id: userId, username }),
+  expect(await shortenLink("https://example.com/a/long/path")).toEqual({ code: "abc123", shortUrl: "https://s.example/abc123" });
+  expect(create).toHaveBeenCalledWith("abc123", "https://example.com/a/long/path");
 });
 ```
 
-</details>
+The whole example, with `open-link`, `top-links`, and an end-to-end test, lives in [examples/ts-bun](examples/ts-bun).
 
-<details>
-<summary>⚡ <b>Feature — Login Action</b></summary>
+## Examples in nine stacks
 
-```typescript
-// features/auth/login.action.ts
-type Deps = {
-  userDal: ReturnType<typeof createUserDal>;
-  config: AppConfig;
-};
+Every example is the same link shortener: three features, one entity, a unit test, and an end-to-end test. CI builds and tests each of them on every push.
 
-export const createLoginAction = (deps: Deps) =>
-  async (telegramData: TelegramAuth) => {
-    let user = await deps.userDal.findById(telegramData.id);
-    if (!user) {
-      user = await deps.userDal.create(telegramData.id, telegramData.username);
-    }
-    const token = signToken(user, deps.config.secret);
-    return { token, user };
-  };
-
-createLoginAction.inject = ["userDal", "config"] as const;
-```
-
-</details>
-
-<details>
-<summary>🌐 <b>Feature — HTTP Handler</b></summary>
-
-```typescript
-// features/auth/api/handler.ts
-export const createLoginHandler = (login: ReturnType<typeof createLoginAction>) =>
-  async (req: Request) => {
-    const body = await req.json();
-    const result = await login(body);
-    return Response.json({ data: result });
-  };
-
-createLoginHandler.inject = ["loginAction"] as const;
-```
-
-</details>
-
-<details>
-<summary>🏗️ <b>App — Wiring it all together (for example, typed-inject)</b></summary>
-
-```typescript
-// app/container.ts
-import { createInjector } from "typed-inject";
-
-export const createContainer = () => {
-  const config = loadConfig();
-
-  return createInjector()
-    .provideValue("config", config)
-    .provideFactory("userDal", createUserDal)
-    .provideFactory("loginAction", createLoginAction)
-    .provideFactory("loginHandler", createLoginHandler);
-};
-
-const loginHandler = createContainer().resolve("loginHandler");
-```
-
-</details>
-
----
-
-## 🚦 Dependency Rules
-
-```mermaid
-graph LR
-    F1["Feature A"] -.-x|"❌"| F2["Feature B"]
-    E1["Entity A"] -.-x|"❌"| E2["Entity B"]
-    FE["Feature"] -->|"✅"| EN["Entity"]
-    EN2["Entity"] -.-x|"❌"| FE2["Feature"]
-
-    style F1 fill:#ffcdd2,stroke:#c62828
-    style F2 fill:#ffcdd2,stroke:#c62828
-    style E1 fill:#ffcdd2,stroke:#c62828
-    style E2 fill:#ffcdd2,stroke:#c62828
-    style FE fill:#c8e6c9,stroke:#2e7d32
-    style EN fill:#c8e6c9,stroke:#2e7d32
-```
-
-| Direction | Verdict | Example |
+| Stack | DI | Example |
 |---|---|---|
-| Feature → Entity | ✅ Allowed | `login.action.ts` imports `userDal` |
-| Feature → Shared | ✅ Allowed | Action imports `datetime` utility |
-| Feature → Feature | ❌ Forbidden | Everything: code, types, errors. Push shared logic down to Entity |
-| Entity → Entity | ❌ Forbidden | Entities are isolated |
-| Entity → Feature | ❌ Forbidden | Never import upward |
-| Shared → anything above | ❌ Forbidden | Shared is the foundation |
+| TypeScript + Bun | typed-inject | [examples/ts-bun](examples/ts-bun) |
+| Go + Gin | uber-go/fx | [examples/go-gin](examples/go-gin) |
+| Kotlin + Spring Boot | Spring, constructor injection | [examples/kotlin-spring](examples/kotlin-spring) |
+| Java + Spring Boot | Spring, constructor injection | [examples/java-spring](examples/java-spring) |
+| Python + Django | factory functions | [examples/python-django](examples/python-django) |
+| C# + ASP.NET Core | `IServiceCollection` | [examples/csharp-aspnet](examples/csharp-aspnet) |
+| F# + Giraffe | partial application | [examples/fsharp-giraffe](examples/fsharp-giraffe) |
+| PHP + Laravel | the Laravel container | [examples/php-laravel](examples/php-laravel) |
+| Rust + Axum | `Arc` and axum `State` | [examples/rust-axum](examples/rust-axum) |
 
-> [!WARNING]
-> If two features need the same logic — **don't import horizontally**. Move the shared logic down to an Entity or Shared layer.
+## Or let your agent do it
 
----
+Give your coding agent one line:
 
-## 🔗 Connect FAA to Your Project
-
-You have two ways to attach FAA documentation to your repo (for humans and AI agents):
-
-### 1) Link to this repository
-
-Add a link in your project prompt/README (`https://github.com/MairwunNx/Feature-Action-Architecture/blob/master/MANIFEST.md`).
-
-This is quick, but **not always effective** — many LLM agents fetch links partially or ignore them depending on their tooling. That can lead to an incomplete picture.
-
-### 2) Add FAA as a git submodule (recommended)
-
-This makes the docs **local to the repo**, so agents can always read them.
-
-**Git submodule declaration (example):**
-
-```
-# .gitmodules
-[submodule "Feature-Action-Architecture"]
-  path = Feature-Action-Architecture
-  url = https://github.com/MairwunNx/Feature-Action-Architecture.git
+```text
+Add Feature-Action Architecture to this project: follow https://raw.githubusercontent.com/MairwunNx/Feature-Action-Architecture/master/SETUP.md
 ```
 
-or
+The agent installs the FAA skills and adds one line to your `AGENTS.md` or `CLAUDE.md`. Then it offers to move your first service to actions. It shows you each change before it makes it. [AI agents](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/AI-agents) covers Claude Code, OpenCode, Codex, Gemini CLI, and Cursor.
 
-```shell
-git submodule add https://github.com/MairwunNx/Feature-Action-Architecture.git Feature-Action-Architecture
+In Claude Code, install the plugin straight away:
+
+```sh
+claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture
 ```
 
-**Project prompt snippet (you can paste into your AI/project prompt):**
+## Perfectly used in
 
-```
-### Project architecture
+- 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** – an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor, and others loaded, and tests it in CI. Bun, TypeScript, and typed-inject.
+- 💓 **[Coinbeat](https://github.com/MairwunNx/coinbeat)** – live crypto rates and charts as a widget in Telegram chats. Bun, TypeScript, and typed-inject.
+- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** – skeen and sing-box on a Keenetic router, live in the macOS menu bar. SwiftUI and The Composable Architecture, laid out by FAA.
+- 🌶️ **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** – a joke Telegram bot that measures you every day and ranks the chat. Go and uber/fx.
+- 🌶️ **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** – the API behind it: daily sizes, leaderboards, seasons, and achievements. Bun, TypeScript, MongoDB, and typed-inject.
 
-All FAA (Feature-Action Architecture) docs live in `./Feature-Action-Architecture`.
-Use the example closest to our stack.
+## Inspired by
 
-Stack: <your stack here> # example: TS & Bun & typed-inject
-Example: `Feature-Action-Architecture/examples/ts-bun.md`  # replace with your file
+FAA adapts [Feature-Sliced Design](https://feature-sliced.design/), an architecture for frontends, to backends. It keeps the layers and the rule that imports go down, and replaces service classes with actions.
 
-AI notes: `Feature-Action-Architecture/AI.md`
-Architecture Manifest: `Feature-Action-Architecture/MANIFEST.md`
-```
+## Documentation
 
----
+The [wiki](https://github.com/MairwunNx/Feature-Action-Architecture/wiki) holds the guide:
 
-## 📚 Learn More
+- [Why](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Why) and [Five rules](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Five-rules): the pain of service classes, and every rule with a broken and a fixed example.
+- [Layers](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Layers), [Structure](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Structure), and [Where code goes](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Where-code-goes): what each layer holds, the files of a feature and an entity, and eight questions for new code.
+- [Dependency injection](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Dependency-injection) and [Testing](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Testing): how to wire actions in each stack, and how to test them.
+- [Anti-patterns](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Anti-patterns) and [Migrating](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Migrating): what to avoid, and how to split a service into actions.
+- [Comparison](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Comparison) and [Tradeoffs](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Tradeoffs): FAA next to layered architecture, Clean Architecture, and Vertical Slice Architecture, and when to bend the rules.
 
-| Document | What's inside |
-|---|---|
-| 📜 [MANIFEST.md](./MANIFEST.md) | The philosophy, the "why", decision guide |
-| 🤖 [AI.md](./AI.md) | Rules & patterns for AI/LLM agents working with FAA |
+## Related projects
 
-### Language Examples
+- **[Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture)** – the same instinct for client apps with declarative UI: a screen splits into capabilities, each with its own slice of state.
+- **[Capsa](https://github.com/MairwunNx/Capsa)** – the Kotlin Multiplatform engine for Capability Slice Architecture.
 
-Full working examples with project structure, DI wiring, and code snippets:
-
-| Stack | Example |
-|---|---|
-| TypeScript + Bun | [examples/ts-bun.md](./examples/ts-bun.md) |
-| Kotlin + Spring Boot | [examples/kotlin-springboot.md](./examples/kotlin-springboot.md) |
-| Go + Gin + uber-fx | [examples/golang-gin.md](./examples/golang-gin.md) |
-| Python + Django | [examples/python-django.md](./examples/python-django.md) |
-| C# + ASP.NET Core | [examples/csharp-asp.md](./examples/csharp-asp.md) |
-| Java + Spring Boot | [examples/java-springboot.md](./examples/java-springboot.md) |
-| PHP + Laravel | [examples/php-laravel.md](./examples/php-laravel.md) |
-| F# + Giraffe | [examples/fsharp-giraffe.md](./examples/fsharp-giraffe.md) |
-| Rust + Axum | [examples/rust-axum.md](./examples/rust-axum.md) |
-
----
-
-> [!NOTE]
-> FAA is language-agnostic and paradigm-agnostic. FP, OOP, whatever — the principles apply.
-> Examples here use TypeScript + functional style because that's what we like 🍕
+> 🫡 Made by Pavel Erokhin (Павел Ерохин), aka mairwunnx.

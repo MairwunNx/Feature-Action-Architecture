@@ -1,367 +1,174 @@
-# 🍕 Feature-Action Architecture (FAA)
+# 🍕 Feature-Action Architecture
 
-> **Режь бэкенд на фичи. Заменяй сервисы на экшены. Держи в чистоте.**
+![Feature-Action Architecture: нарежьте бэкенд по фичам, одно действие на сценарий. Дерево исходников сокращателя ссылок, каждый слой своим цветом](docs/social/banner.webp)
 
-FAA — это адаптация [Feature-Sliced Design](https://feature-sliced.design/) для бэкенда. Код организован по **бизнес-доменам** (вертикальные слайсы), а бизнес-логика живёт в изолированных **action-функциях** вместо монолитных сервис-классов.
+<p align="center">
+  <a href="https://github.com/MairwunNx/Feature-Action-Architecture/actions/workflows/examples.yml"><img alt="Examples" src="https://img.shields.io/github/actions/workflow/status/MairwunNx/Feature-Action-Architecture/examples.yml?branch=master&label=examples"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/MairwunNx/Feature-Action-Architecture"></a>
+  <img alt="Stacks: 9" src="https://img.shields.io/badge/stacks-TS%20%7C%20Go%20%7C%20Kotlin%20%7C%20Java%20%7C%20Python%20%7C%20C%23%20%7C%20F%23%20%7C%20PHP%20%7C%20Rust-8250df">
+  <img alt="Languages: English, Russian" src="https://img.shields.io/badge/languages-en%20%7C%20ru-blue">
+</p>
 
-Архитектура не привязана к языку или парадигме. Хочешь ФП — пожалуйста, хочешь ООП — тоже ок.
-Все примеры тут на TypeScript + функциональный стиль, но идеи универсальны)
+<a href="https://cursor.com/link/prompt?text=Add%20Feature-Action%20Architecture%20to%20this%20project%3A%20follow%20https%3A%2F%2Fraw.githubusercontent.com%2FMairwunNx%2FFeature-Action-Architecture%2Fmaster%2FSETUP.md"><img alt="Add FAA in Cursor" src="https://img.shields.io/badge/Add%20FAA%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white"></a>
 
-[![🇬🇧 Read in English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7-Read%20in%20English-blue)](./README.md)
+🍕 **Feature-Action Architecture** (FAA) — архитектура для бэкендов. Вы режете код по фичам, а не по техническим ролям, и каждый пользовательский сценарий становится одним действием: функцией, которая получает зависимости явно. FAA подходит к любому языку и любому фреймворку.
 
----
+[English version](README.md)
 
-## 📖 Содержание
+Сервис собирает все сценарии своего домена, пока никто уже не знает, куда вносить правку. FAA его разрезает: каждый сценарий получает папку фичи с одним действием, а сущность оставляет себе только CRUD.
 
-- [🍕 Feature-Action Architecture (FAA)](#-feature-action-architecture-faa)
-  - [📖 Содержание](#-содержание)
-  - [😩 Проблема](#-проблема)
-  - [🤔 Что такое FAA?](#-что-такое-faa)
-  - [🎯 Базовые Принципы](#-базовые-принципы)
-  - [🏗️ Иерархия Слоёв](#️-иерархия-слоёв)
-  - [📁 Структура Проекта](#-структура-проекта)
-  - [⚡ Быстрый Пример](#-быстрый-пример)
-    - [Флоу данных](#флоу-данных)
-  - [🚦 Правила Зависимостей](#-правила-зависимостей)
-  - [🔗 Подключить к своему проекту](#-подключить-к-своему-проекту)
-    - [1) Сослаться на репозиторий](#1-сослаться-на-репозиторий)
-    - [2) Добавить FAA как git submodule (рекомендуется)](#2-добавить-faa-как-git-submodule-рекомендуется)
-  - [📚 Читай Дальше](#-читай-дальше)
-    - [Примеры по языкам](#примеры-по-языкам)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/split-dark.svg">
+  <img alt="До: один класс LinkService держит сокращение, переход, топ, проверку, генерацию кода, запрос рейтинга и еженедельный дайджест. После: три фичи, shorten-link, open-link и top-links, в каждой одно действие, а у сущности link остались только create, findByCode и addClick" src="docs/images/split-light.svg">
+</picture>
 
----
+## Что вы получаете
 
-## 😩 Проблема
+- 📂 **Правка живёт в одной папке.** Всё про топ ссылок лежит в `features/top-links/`: действие, обработчик и запрос, который нужен только ему. Вы открываете одну папку, а не контроллер, сервис и репозиторий.
+- ⚡ **Одно действие на сценарий.** `shortenLink`, `openLink` и `topLinks` заменяют методы `LinkService`. Действие короткое, и имя говорит, что оно делает.
+- 🔌 **Явные зависимости.** Действие объявляет, что ему нужно, в своих параметрах, а слой app его собирает. Никаких глобальных синглтонов и скрытых импортов базы.
+- 🧪 **Тесты без мок-фреймворков.** Передайте действию фейковый DAL и вызовите его. Без контейнера, без сервера, без базы.
+- 🧭 **У каждого кода есть своё место.** Восемь вопросов подсказывают, куда положить новый код, поэтому два разработчика кладут один и тот же код в одну и ту же папку.
+- 🤖 **Правила, которым следует агент.** Правила короткие и проверяемые, а [скиллы](#или-поручите-это-агенту) учат Claude Code, Codex, Cursor и другие агенты писать и ревьюить код по ним.
 
-Классическая бэкенд-архитектура даёт тебе горизонтальные слои:
+## Четыре слоя
 
-```
-src/
-├── controllers/    # Тонкие обёртки, зовущие сервисы
-├── services/       # ГОД ОБДЖЕКТЫ, которые делают ВСЁ
-├── repositories/   # Доступ к данным, часто дублирует логику сервисов
-└── models/         # Схемы, далеко от кода, который их использует
-```
+Каждый слой импортирует только из слоёв ниже. Фича никогда не импортирует другую фичу, а сущность — другую сущность.
 
-Когда проект растёт:
-- `UserService` превращается в монстра на 500 строк — авторизация, профили, настройки, уведомления...
-- Репозитории дублируют логику сервисов или становятся бессмысленными прокладками
-- Добавление фичи — это 4+ директории, которые нужно затронуть
-- Никто не знает, запрос живёт в сервисе или в репозитории
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/layers-dark.svg">
+  <img alt="Четыре слоя: App собирает всё, Features держат по одному пользовательскому сценарию, Entities владеют данными домена и CRUD, Shared держит инфраструктуру и помощников. Импорты идут только вниз и никогда вбок между фичами или между сущностями" src="docs/images/layers-light.svg">
+</picture>
 
-**Знакомо?)**
-
----
-
-## 🤔 Что такое FAA?
-
-FAA переворачивает подход:
-
-| Традиционно | FAA |
+| Слой | Что в нём |
 |---|---|
-| Организация по **технической роли** (controllers, services...) | Организация по **бизнес-домену** (auth, leaderboard...) |
-| Класс `UserService` с 20 методами | `loginAction`, `getProfileAction` — одна функция, одна задача |
-| Репозитории с размытыми границами | Запросы живут там, где используются |
-| Неявные зависимости через импорты | Явные зависимости через фабрики + DI |
+| 🏗️ **App** | Связывание DI, маршруты, сервер, перевод ошибок в HTTP-коды |
+| ⚡ **Features** | По одному пользовательскому сценарию: действие, HTTP-обработчик и запросы, которые нужны только этой фиче |
+| 📦 **Entities** | Данные домена: модель, общий CRUD (DAL) и доменная логика, общая для нескольких фич |
+| 🔧 **Shared** | Инфраструктура и помощники: драйвер базы, конфиг, логгер, чистые функции |
 
----
+## Пять правил
 
-## 🎯 Базовые Принципы
-
-| # | Принцип | Суть |
+| # | Правило | Что оно значит |
 |---|---|---|
-| 1 | 🍕 **Режь, а не слои** | Никаких глобальных `services/`, `controllers/`, `repositories/`. Организация по фичам. |
-| 2 | ⚡ **Actions вместо Services** | Никаких классов `UserService`. Пиши `loginAction` — одна функция, одна задача. |
-| 3 | ⬇️ **Строго вниз** | `App → Features → Entities → Shared`. Никогда вверх. Никогда вбок. |
-| 4 | 📍 **Локализация данных** | Базовый CRUD → Entities. Сложные запросы → Feature, которая их использует. |
-| 5 | 🔌 **Явные зависимости** | Фабричные функции + DI. Никаких скрытых глобалов. |
+| 1 | **Режьте по фичам** | Никаких глобальных `services/`, `controllers/` и `repositories/`. Код группируется по сценарию, которому служит. |
+| 2 | **Одно действие на сценарий** | Функция с одной задачей вместо сервиса с двадцатью методами. |
+| 3 | **Импорты только вниз** | `App → Features → Entities → Shared`. Никогда вверх и никогда вбок. |
+| 4 | **Доступ к данным там, где он нужен** | Общий CRUD лежит в сущности. Запрос, который нужен одной фиче, лежит в этой фиче. |
+| 5 | **Зависимости явные** | Действие получает зависимости параметрами, а слой app их связывает. |
 
----
+## Одно действие, один тест
 
-## 🏗️ Иерархия Слоёв
+Сокращатель ссылок на TypeScript с Bun и [typed-inject](https://github.com/nicojs/typed-inject). Действие сохраняет URL под новым кодом:
 
-```mermaid
-graph TD
-    APP["🏗️ App<br/>Сборка · DI · Роутинг"] --> FEATURES
-    FEATURES["⚡ Features<br/>Бизнес-сценарии"] --> ENTITIES
-    ENTITIES["📦 Entities<br/>Доменные данные · CRUD"] --> SHARED
-    SHARED["🔧 Shared<br/>Инфра · Утилиты"]
-
-    style APP fill:#e1f5fe,stroke:#0288d1
-    style FEATURES fill:#f3e5f5,stroke:#7b1fa2
-    style ENTITIES fill:#e8f5e9,stroke:#388e3c
-    style SHARED fill:#fff3e0,stroke:#f57c00
+```ts
+// features/shorten-link/shorten-link.action.ts
+export const createShortenLinkAction = (linkDal: LinkDal, newCode: NewCode, config: Config) => async (url: string) => {
+  if (!URL.canParse(url) || !["http:", "https:"].includes(new URL(url).protocol)) {
+    throw new InvalidInput("Only http and https links can be shortened");
+  }
+  const link = linkDal.create(newCode(), url);
+  return { code: link.code, shortUrl: `${config.baseUrl}/${link.code}` };
+};
+createShortenLinkAction.inject = ["linkDal", "newCode", "config"] as const;
 ```
 
-| Слой | Что делает | Что содержит |
-|---|---|---|
-| **🏗️ App** | Собирает всё вместе | Инициализация сервера, DI контейнер, роутер, подключение мидлварей (auth guards, rate limiting и т.д.) |
-| **⚡ Features** | Реализует юзкейсы | Actions, HTTP handlers, фича-специфичные запросы |
-| **📦 Entities** | Владеет доменными данными | Модели БД, CRUD (DAL), переиспользуемая доменная логика |
-| **🔧 Shared** | Даёт инструменты | Логгер, драйверы БД, конфиг, HTTP утилиты, чистые хелперы, переиспользуемые мидлвари |
+Обработчик только разбирает запрос, вызывает действие и отвечает:
 
-> [!IMPORTANT]
-> Каждый слой может импортировать только из слоёв **ниже** себя. Никогда вверх, никогда вбок.
-
----
-
-## 📁 Структура Проекта
-
-```
-src/
-├── app/                          # 🏗️ Сборка
-│   ├── container.ts              # DI линковка
-│   ├── routes.ts                 # Регистрация роутов из фичей
-│   └── server.ts                 # Старт сервера
-│
-├── features/                     # ⚡ Бизнес кейсы
-│   ├── auth/
-│   │   ├── api/handler.ts        # HTTP слой
-│   │   ├── login.action.ts       # Бизнес-логика (тот самый action)
-│   │   ├── lib/                  # Локальная библиотека фичи, к примеру работа с куками.
-│   │   ├── types.ts
-│   │   └── index.ts              # Публичное API фичи
-│   │
-│   ├── leaderboard/
-│   │   ├── race/                 # Подфича (независимая!)
-│   │   │   ├── api/handler.ts
-│   │   │   ├── db/pipelines.ts   # Специфичные пайплайны монги для фичи.
-│   │   │   ├── get-race.action.ts
-│   │   │   └── index.ts
-│   │   └── ladder/
-│   │       └── ...
-│   └── ...
-│
-├── entities/                     # 📦 Доменные сущности
-│   ├── user/
-│   │   ├── model.ts              # Схема БД
-│   │   ├── dal.ts                # Базовый CRUD
-│   │   ├── lib/                  # Переиспользуемая доменная логика
-│   │   │   ├── queries.ts        # Сложные чтения (getOrCreate)
-│   │   │   ├── commands.ts       # Сложные записи (updateUsername)
-│   │   │   └── helpers.ts        # Чистые функции хелперы (типа: normalizeName и пр.)
-│   │   └── types.ts
-│   └── ...
-│
-└── shared/                       # 🔧 Инфраструктура
-    ├── api/                      # HTTP примитивы (ошибки, ответы, мидлвари)
-    ├── lib/                      # Чистые функции (datetime, encoding)
-    └── infra/                    # Драйверы (БД, логгер, конфиг)
+```ts
+// features/shorten-link/api/handler.ts
+export const createShortenLinkHandler = (shortenLink: ShortenLink) => async (req: Request) => {
+  const { url } = (await req.json()) as { url: string };
+  return Response.json(await shortenLink(url), { status: 201 });
+};
+createShortenLinkHandler.inject = ["shortenLink"] as const;
 ```
 
-> [!IMPORTANT]
-> Группы фичей типа `leaderboard/` — это просто папки для организации. Каждая подпапка (`race/`, `ladder/`) — **независимая фича**. Кросс-импорты между ними запрещены!
+Слой app связывает слои снизу вверх. typed-inject передаёт зависимости по позиции, в порядке `inject`:
 
----
-
-## ⚡ Быстрый Пример
-
-### Флоу данных
-
-```mermaid
-sequenceDiagram
-    participant C as Клиент
-    participant H as Handler
-    participant A as Action
-    participant E as Entity DAL
-    participant DB as База данных
-
-    C->>H: POST /api/auth/login
-    H->>A: loginAction(data)
-    A->>E: userDal.findById(id)
-    E->>DB: SELECT ...
-    DB-->>E: Строка пользователя
-    E-->>A: Объект User
-    A-->>H: { token, user }
-    H-->>C: 200 { data: { token, user } }
+```ts
+// app/container.ts
+export const createContainer = (config: Config = loadConfig()) =>
+  createInjector()
+    .provideValue("config", config)
+    .provideFactory("db", openDb)
+    .provideValue("newCode", () => newCode())
+    .provideFactory("linkDal", createLinkDal)
+    .provideFactory("shortenLink", createShortenLinkAction)
+    .provideFactory("shortenLinkHandler", createShortenLinkHandler);
 ```
 
-<details>
-<summary>📦 <b>Entity — User DAL</b></summary>
+Тест передаёт фейковый DAL и фиксированный код. Без контейнера, без сервера, без базы:
 
-```typescript
-// entities/user/dal.ts
-import { UserModel } from "./model";
+```ts
+test("saves the URL under a new code", async () => {
+  const create = mock((code: string, url: string) => ({ code, url, clicks: 0 }));
+  const shortenLink = createShortenLinkAction({ create } as unknown as LinkDal, () => "abc123", config);
 
-export const createUserDal = () => ({
-  findById: (id: number) =>
-    UserModel.findOne({ user_id: id }).lean(),
-
-  create: (userId: number, username?: string) =>
-    UserModel.create({ user_id: userId, username }),
+  expect(await shortenLink("https://example.com/a/long/path")).toEqual({ code: "abc123", shortUrl: "https://s.example/abc123" });
+  expect(create).toHaveBeenCalledWith("abc123", "https://example.com/a/long/path");
 });
 ```
 
-</details>
+Весь пример, с `open-link`, `top-links` и сквозным тестом, лежит в [examples/ts-bun](examples/ts-bun).
 
-<details>
-<summary>⚡ <b>Feature — Login Action</b></summary>
+## Примеры на девяти стеках
 
-```typescript
-// features/auth/login.action.ts
-type Deps = {
-  userDal: ReturnType<typeof createUserDal>;
-  config: AppConfig;
-};
+Каждый пример — тот же сокращатель ссылок: три фичи, одна сущность, модульный тест и сквозной тест. CI собирает и тестирует каждый из них на каждый пуш.
 
-export const createLoginAction = (deps: Deps) =>
-  async (telegramData: TelegramAuth) => {
-    let user = await deps.userDal.findById(telegramData.id);
-    if (!user) {
-      user = await deps.userDal.create(telegramData.id, telegramData.username);
-    }
-    const token = signToken(user, deps.config.secret);
-    return { token, user };
-  };
-
-createLoginAction.inject = ["userDal", "config"] as const;
-```
-
-</details>
-
-<details>
-<summary>🌐 <b>Feature — HTTP Handler</b></summary>
-
-```typescript
-// features/auth/api/handler.ts
-export const createLoginHandler = (login: ReturnType<typeof createLoginAction>) =>
-  async (req: Request) => {
-    const body = await req.json();
-    const result = await login(body);
-    return Response.json({ data: result });
-  };
-
-createLoginHandler.inject = ["loginAction"] as const;
-```
-
-</details>
-
-<details>
-<summary>🏗️ <b>App — Собираем всё вместе (к примеру, typed-inject)</b></summary>
-
-```typescript
-// app/container.ts
-import { createInjector } from "typed-inject";
-
-export const createContainer = () => {
-  const config = loadConfig();
-
-  return createInjector()
-    .provideValue("config", config)
-    .provideFactory("userDal", createUserDal)
-    .provideFactory("loginAction", createLoginAction)
-    .provideFactory("loginHandler", createLoginHandler);
-};
-
-const loginHandler = createContainer().resolve("loginHandler");
-```
-
-</details>
-
----
-
-## 🚦 Правила Зависимостей
-
-```mermaid
-graph LR
-    F1["Feature A"] -.-x|"❌"| F2["Feature B"]
-    E1["Entity A"] -.-x|"❌"| E2["Entity B"]
-    FE["Feature"] -->|"✅"| EN["Entity"]
-    EN2["Entity"] -.-x|"❌"| FE2["Feature"]
-
-    style F1 fill:#ffcdd2,stroke:#c62828
-    style F2 fill:#ffcdd2,stroke:#c62828
-    style E1 fill:#ffcdd2,stroke:#c62828
-    style E2 fill:#ffcdd2,stroke:#c62828
-    style FE fill:#c8e6c9,stroke:#2e7d32
-    style EN fill:#c8e6c9,stroke:#2e7d32
-```
-
-| Направление | Вердикт | Пример |
+| Стек | DI | Пример |
 |---|---|---|
-| Feature → Entity | ✅ Можно | `login.action.ts` импортирует `userDal` |
-| Feature → Shared | ✅ Можно | Action импортирует утилиту `datetime` |
-| Feature → Feature | ❌ Нельзя | Всё: код, типы, ошибки. Общую логику опускай в Entity |
-| Entity → Entity | ❌ Нельзя | Энтити изолированы |
-| Entity → Feature | ❌ Нельзя | Никогда вверх |
-| Shared → что-либо выше | ❌ Нельзя | Shared — это фундамент |
+| TypeScript + Bun | typed-inject | [examples/ts-bun](examples/ts-bun) |
+| Go + Gin | uber-go/fx | [examples/go-gin](examples/go-gin) |
+| Kotlin + Spring Boot | Spring, внедрение через конструктор | [examples/kotlin-spring](examples/kotlin-spring) |
+| Java + Spring Boot | Spring, внедрение через конструктор | [examples/java-spring](examples/java-spring) |
+| Python + Django | фабричные функции | [examples/python-django](examples/python-django) |
+| C# + ASP.NET Core | `IServiceCollection` | [examples/csharp-aspnet](examples/csharp-aspnet) |
+| F# + Giraffe | частичное применение | [examples/fsharp-giraffe](examples/fsharp-giraffe) |
+| PHP + Laravel | контейнер Laravel | [examples/php-laravel](examples/php-laravel) |
+| Rust + Axum | `Arc` и `State` из axum | [examples/rust-axum](examples/rust-axum) |
 
-> [!WARNING]
-> Если двум фичам нужна одна и та же логика — **не импортируй горизонтально**. Спусти общую логику в Entity или Shared.
+## Или поручите это агенту
 
----
+Дайте своему агенту одну строку:
 
-## 🔗 Подключить к своему проекту
-
-Есть два способа подключить FAA-документацию к вашему проекту (для людей и для AI-агентов):
-
-### 1) Сослаться на репозиторий
-
-Просто добавьте ссылку в проектный промпт/README (`https://github.com/MairwunNx/Feature-Action-Architecture/blob/master/MANIFEST.RU.md`).
-
-Это быстро, но **не всегда эффективно** — многие LLM-агенты читают ссылки выборочно или игнорируют их в зависимости от реализации тулов и кучи других эвристик. Итог — неполная картина.
-
-### 2) Добавить FAA как git submodule (рекомендуется)
-
-Документация становится **локальной в репозитории**, и агент всегда может её читать.
-
-**Декларация сабмодуля (пример):**
-
-```
-# .gitmodules
-[submodule "Feature-Action-Architecture"]
-  path = Feature-Action-Architecture
-  url = https://github.com/MairwunNx/Feature-Action-Architecture.git
+```text
+Add Feature-Action Architecture to this project: follow https://raw.githubusercontent.com/MairwunNx/Feature-Action-Architecture/master/SETUP.md
 ```
 
-или
+Агент установит скиллы FAA и добавит одну строку в ваш `AGENTS.md` или `CLAUDE.md`. Потом он предложит перенести ваш первый сервис на действия. Каждое изменение он покажет до того, как его внести. Страница [AI agents](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/AI-agents) описывает Claude Code, OpenCode, Codex, Gemini CLI и Cursor.
 
-```shell
-git submodule add https://github.com/MairwunNx/Feature-Action-Architecture.git Feature-Action-Architecture
+В Claude Code плагин ставится сразу:
+
+```sh
+claude plugin install faa --marketplace MairwunNx/Feature-Action-Architecture
 ```
 
-**Сниппет для проектного промпта (можно вставить как есть, удалив комментарии и подставив свои значения):**
+## Perfectly used in
 
-```
-### Project architecture
+- 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** — рентген для агентских харнессов: показывает, что загрузили Claude Code, Codex, Cursor и другие, и проверяет это в CI. Bun, TypeScript и typed-inject.
+- 💓 **[Coinbeat](https://github.com/MairwunNx/coinbeat)** — живые курсы криптовалют и графики виджетом прямо в чатах Telegram. Bun, TypeScript и typed-inject.
+- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** — skeen и sing-box на роутере Keenetic, вживую в строке меню macOS. SwiftUI и The Composable Architecture, разложенные по FAA.
+- 🌶️ **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** — шуточный бот для Telegram: каждый день измеряет и строит рейтинг чата. Go и uber/fx.
+- 🌶️ **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** — его API: ежедневные размеры, лидерборды, сезоны и ачивки. Bun, TypeScript, MongoDB и typed-inject.
 
-Все документы FAA (Feature-Action Architecture) лежат в `./Feature-Action-Architecture`.
-Используй пример, максимально близкий к нашему стеку.
+## Вдохновлено
 
-Stack: <наш стек> # пример: TS & Bun & typed-inject
-Example: `Feature-Action-Architecture/examples/ts-bun.md`  # замените на свой файл
+FAA переносит [Feature-Sliced Design](https://feature-sliced.design/), архитектуру для фронтендов, на бэкенды. Она сохраняет слои и правило «импорты только вниз», а классы сервисов заменяет действиями.
 
-AI notes: `Feature-Action-Architecture/AI.md`
-Architecture Manifest: `Feature-Action-Architecture/MANIFEST.RU.md` (или `MANIFEST.md`)
-```
+## Документация
 
----
+[Wiki](https://github.com/MairwunNx/Feature-Action-Architecture/wiki) держит руководство (на английском):
 
-## 📚 Читай Дальше
+- [Why](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Why) и [Five rules](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Five-rules): чем болеют классы сервисов, и каждое правило с нарушенным и исправленным примером.
+- [Layers](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Layers), [Structure](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Structure) и [Where code goes](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Where-code-goes): что держит каждый слой, файлы фичи и сущности, восемь вопросов для нового кода.
+- [Dependency injection](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Dependency-injection) и [Testing](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Testing): как связывать действия на каждом стеке и как их тестировать.
+- [Anti-patterns](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Anti-patterns) и [Migrating](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Migrating): чего избегать и как разрезать сервис на действия.
+- [Comparison](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Comparison) и [Tradeoffs](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Tradeoffs): FAA рядом со слоёной архитектурой, Clean Architecture и Vertical Slice Architecture, и когда правила можно гнуть.
 
-| Документ | Что внутри |
-|---|---|
-| 📜 [MANIFEST.md](./MANIFEST.RU.md) | Философия, "зачем всё это", гайд по принятию решений |
-| 🤖 [AI.md](./AI.md) | Правила и паттерны для AI/LLM агентов, работающих с FAA |
+## Связанные проекты
 
-### Примеры по языкам
+- **[Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture)** — тот же подход для клиентских приложений с декларативным UI: экран делится на capability, у каждой свой slice состояния.
+- **[Capsa](https://github.com/MairwunNx/Capsa)** — движок Kotlin Multiplatform для Capability Slice Architecture.
 
-Полные примеры со структурой проекта, DI и кодом:
-
-| Стек | Пример |
-|---|---|
-| TypeScript + Bun | [examples/ts-bun.md](./examples/ts-bun.md) |
-| Kotlin + Spring Boot | [examples/kotlin-springboot.md](./examples/kotlin-springboot.md) |
-| Go + Gin + uber-fx | [examples/golang-gin.md](./examples/golang-gin.md) |
-| Python + Django | [examples/python-django.md](./examples/python-django.md) |
-| C# + ASP.NET Core | [examples/csharp-asp.md](./examples/csharp-asp.md) |
-| Java + Spring Boot | [examples/java-springboot.md](./examples/java-springboot.md) |
-| PHP + Laravel | [examples/php-laravel.md](./examples/php-laravel.md) |
-| F# + Giraffe | [examples/fsharp-giraffe.md](./examples/fsharp-giraffe.md) |
-| Rust + Axum | [examples/rust-axum.md](./examples/rust-axum.md) |
-
----
-
-> [!NOTE]
-> FAA не привязана к языку и парадигме. ФП, ООП, что угодно — принципы работают везде.
-> Примеры тут на TypeScript + функциональный стиль, потому что нам так нравится 🍕
+> 🫡 Made by Pavel Erokhin (Павел Ерохин), aka mairwunnx.
