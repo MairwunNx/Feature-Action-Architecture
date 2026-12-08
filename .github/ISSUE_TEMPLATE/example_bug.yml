@@ -1,0 +1,31 @@
+name: 🐛 Example bug
+description: An example fails to build, fails its tests, or breaks a rule of FAA.
+labels: [bug]
+body:
+  - type: dropdown
+    id: example
+    attributes:
+      label: Example
+      options:
+        - ts-bun
+        - go-gin
+        - kotlin-spring
+        - java-spring
+        - python-django
+        - csharp-aspnet
+        - fsharp-giraffe
+        - php-laravel
+        - rust-axum
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What goes wrong
+      description: The command you ran and its output, or the file and line that breaks a rule.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected

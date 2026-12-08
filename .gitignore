@@ -1,0 +1,20 @@
+# Each example ignores its own build output in its own .gitignore.
+
+# Python helpers in tools/
+__pycache__/
+.venv/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+[Dd]esktop.ini

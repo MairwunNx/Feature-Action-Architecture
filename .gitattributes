@@ -1,0 +1,12 @@
+# Every text file is LF in the repository and on checkout, Windows included.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.webp binary
+*.jar binary
+
+# AGENTS.md is a symlink to CLAUDE.md. On Windows clone with `git clone -c core.symlinks=true`
+# (Developer Mode or an elevated shell), or Git writes a plain file holding the text “CLAUDE.md”.

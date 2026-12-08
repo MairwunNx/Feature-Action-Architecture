@@ -1,0 +1,51 @@
+name: 📐 Rule change
+description: Propose a change to a rule, a layer, or the guide of FAA.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every project on FAA follows these rules, so a change here reaches all of them.
+        A typo or a broken link needs no issue: send a pull request.
+  - type: dropdown
+    id: part
+    attributes:
+      label: What you want to change
+      multiple: true
+      options:
+        - The five rules
+        - The layers
+        - Structure and naming
+        - Dependency injection
+        - A wiki page
+        - The skills for agents
+        - The README
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it stands now
+      description: A link to the section or the wiki page.
+      placeholder: https://github.com/MairwunNx/Feature-Action-Architecture/wiki/Five-rules
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Where the current rule fails
+      description: The code, the scenario, and what goes wrong when you follow the rule as it is.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The text you propose
+      description: The new wording, or the rule as you would write it.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: The code before and after the change, in any stack.

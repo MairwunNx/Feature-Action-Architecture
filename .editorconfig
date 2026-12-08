@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_size = 2
+indent_style = space
+insert_final_newline = true
+max_line_length = 186
+tab_width = 2
+trim_trailing_whitespace = true
+
+# Python, Kotlin, Java, C#, F#, PHP, and Rust use four spaces.
+[{*.py,*.kt,*.kts,*.java,*.cs,*.fs,*.fsproj,*.csproj,*.php,*.rs}]
+indent_size = 4
+tab_width = 4
+
+# Go uses tabs, as gofmt writes them.
+[{*.go,go.mod}]
+indent_style = tab
+tab_width = 4
+
+[{*.bat,*.cmd}]
+end_of_line = crlf
+
+[{*.markdown,*.md}]
+# Two trailing spaces are a line break in Markdown.
+trim_trailing_whitespace = false
+max_line_length = off

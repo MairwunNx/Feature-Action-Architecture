@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions and ideas
+    url: https://github.com/MairwunNx/Feature-Action-Architecture/discussions
+    about: Ask how a rule applies to your code, or discuss an idea before a rule change.
+  - name: 📖 Wiki
+    url: https://github.com/MairwunNx/Feature-Action-Architecture/wiki
+    about: The guide – layers, five rules, structure, dependency injection, testing, and migrating.
+  - name: 🔒 Report a vulnerability
+    url: https://github.com/MairwunNx/Feature-Action-Architecture/security/advisories/new
+    about: Privately, never in a public issue.
