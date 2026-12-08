@@ -3,5 +3,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The SDK ships its own copy of FSharp.Core with another hash: restore from nuget.org only, so the lock files match on every machine -->
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
   </PropertyGroup>
 </Project>
