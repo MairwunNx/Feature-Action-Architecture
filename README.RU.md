@@ -199,4 +199,4 @@ FAA переносит [Feature-Sliced Design](https://feature-sliced.design/), 
 - **[Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture)** — тот же подход для клиентских приложений с декларативным UI: экран делится на capability, у каждой свой slice состояния.
 - **[Capsa](https://github.com/MairwunNx/Capsa)** — движок Kotlin Multiplatform для Capability Slice Architecture.
 
-> 🫡 Made by Pavel Erokhin (Павел Ерохин), aka mairwunnx.
+> Made by Pavel Erokhin (Павел Ерохин), aka mairwunnx.

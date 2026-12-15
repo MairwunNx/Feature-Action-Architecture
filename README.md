@@ -199,4 +199,4 @@ The [wiki](https://github.com/MairwunNx/Feature-Action-Architecture/wiki) holds 
 - **[Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture)** – the same instinct for client apps with declarative UI: a screen splits into capabilities, each with its own slice of state.
 - **[Capsa](https://github.com/MairwunNx/Capsa)** – the Kotlin Multiplatform engine for Capability Slice Architecture.
 
-> 🫡 Made by Pavel Erokhin (Павел Ерохин), aka mairwunnx.
+> Made by Pavel Erokhin (Павел Ерохин), aka mairwunnx.
