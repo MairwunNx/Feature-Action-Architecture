@@ -22,7 +22,6 @@ W, H = 1280, 640
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 MONO = "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-EMOJI = "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif"
 
 # The dark accents of tools/diagrams.py: each layer keeps its colour here too.
 BG, FG, MUTED, BORDER, CARD = "#0d1117", "#e6edf3", "#9198a1", "#30363d", "#161b22"
@@ -38,16 +37,9 @@ def text(x, y, s, size, color=FG, weight=400, anchor="start", family=SANS, extra
             f'fill="{color}" text-anchor="{anchor}" {extra}>{esc(s)}</text>')
 
 
-def background(glows):
-    """The page of GitHub's dark theme, a faint dot grid, and soft coloured glows."""
-    defs = ['<pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">'
-            '<circle cx="2" cy="2" r="1.4" fill="#ffffff" fill-opacity="0.07"/></pattern>']
-    body = [f'<rect width="{W}" height="{H}" fill="{BG}"/>', f'<rect width="{W}" height="{H}" fill="url(#dots)"/>']
-    for i, (cx, cy, r, color, opacity) in enumerate(glows):
-        defs.append(f'<radialGradient id="glow{i}"><stop offset="0" stop-color="{color}" stop-opacity="{opacity}"/>'
-                    f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>')
-        body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#glow{i})"/>')
-    return defs, body
+def background():
+    """A flat page in the colour of GitHub's dark theme."""
+    return [], [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
 
 
 
@@ -132,27 +124,17 @@ def main(previews, readme):
         banner(readme)
 
 
-def title_defs():
-    return ['<linearGradient id="title" x1="0" y1="0" x2="1" y2="0">'
-            '<stop offset="0" stop-color="#ffb86b"/><stop offset="0.5" stop-color="#f77fbe"/><stop offset="1" stop-color="#ab7df8"/></linearGradient>']
-
-
 STACKS = "TypeScript · Go · Kotlin · Java · Python · C# · F# · PHP · Rust"
 
 
 def faa_hero():
-    defs, body = background([(160, 80, 460, "#f0883e", 0.30), (1140, 590, 460, "#ab7df8", 0.30), (1160, 60, 300, "#3fb950", 0.12)])
-    defs += title_defs()
-    pill = "A backend architecture for any language"
-    pw = chip(0, 0, pill, ACCENT["shared"], 22)[1]
-    body.append(chip(round(640 - pw / 2), 70, pill, ACCENT["shared"], 22)[0])
-    body.append(f'<text x="640" y="232" text-anchor="middle" font-size="96" font-weight="800" font-family="{esc(SANS)}" letter-spacing="-3">'
-                f'<tspan font-family="{esc(EMOJI)}" font-size="80">🍕</tspan><tspan dx="18" fill="url(#title)">Feature-Action</tspan></text>')
-    body.append(text(640, 334, "Architecture", 96, color="url(#title)", weight=800, anchor="middle", extra='letter-spacing="-3"'))
-    body.append(text(640, 400, "Slice the backend by feature. One action per scenario.", 38, weight=700, anchor="middle"))
-    body += chain(640, 436, [("App", ACCENT["app"]), ("Features", ACCENT["features"]), ("Entities", ACCENT["entities"]),
+    defs, body = background()
+    body.append(text(640, 178, "Feature-Action", 96, weight=800, anchor="middle", extra='letter-spacing="-3"'))
+    body.append(text(640, 280, "Architecture", 96, weight=800, anchor="middle", extra='letter-spacing="-3"'))
+    body.append(text(640, 356, "Slice the backend by feature. One action per scenario.", 38, weight=700, anchor="middle"))
+    body += chain(640, 400, [("App", ACCENT["app"]), ("Features", ACCENT["features"]), ("Entities", ACCENT["entities"]),
                              ("Shared", ACCENT["shared"])], size=24, gap=50)
-    body.append(text(640, 556, STACKS, 28, color=MUTED, weight=600, anchor="middle"))
+    body.append(text(640, 540, STACKS, 28, color=MUTED, weight=600, anchor="middle"))
     return svg("Feature-Action Architecture: slice the backend by feature, one action per scenario", defs, body)
 
 
@@ -169,27 +151,23 @@ TREE = [
 def tree(x, y, w, h):
     """A card with the source tree of a backend on FAA, each layer in its colour."""
     parts = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="22" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
-    for i, color in enumerate(("#f85149", "#d29922", "#3fb950")):
-        parts.append(f'<circle cx="{x + 28 + i * 22}" cy="{y + 26}" r="6" fill="{color}" fill-opacity="0.8"/>')
     for i, (depth, name, layer) in enumerate(TREE):
         color = ACCENT[layer] if layer else FG
         weight = 800 if depth == 1 else 600
-        parts.append(text(x + 28 + depth * 24, y + 82 + i * 34, name, 20, color=color, weight=weight, family=MONO))
+        parts.append(text(x + 28 + depth * 24, y + 56 + i * 34, name, 20, color=color, weight=weight, family=MONO))
     return parts
 
 
 def faa_split():
-    defs, body = background([(240, 330, 420, "#f0883e", 0.24), (1160, 560, 440, "#ab7df8", 0.30), (900, 40, 300, "#3fb950", 0.12)])
-    defs += title_defs()
-    body += tree(70, 50, 430, 540)
+    defs, body = background()
+    body += tree(70, 70, 430, 500)
     left = 560
-    body.append(text(left, 146, "🍕", 72, family=EMOJI))
-    body.append(text(left, 252, "Feature-Action", 80, color="url(#title)", weight=800, extra='letter-spacing="-2"'))
-    body.append(text(left, 340, "Architecture", 80, color="url(#title)", weight=800, extra='letter-spacing="-2"'))
+    body.append(text(left, 196, "Feature-Action", 80, weight=800, extra='letter-spacing="-2"'))
+    body.append(text(left, 284, "Architecture", 80, weight=800, extra='letter-spacing="-2"'))
     for i, line in enumerate(("Slice the backend by feature.", "One action per scenario, explicit deps.")):
-        body.append(text(left, 410 + i * 46, line, 32, weight=700))
-    body.append(text(left, 528, "A pattern, not a framework. Fits any stack:", 24, color=MUTED, weight=600))
-    body.append(text(left, 562, "TS · Go · Kotlin · Java · Python · C# · F# · PHP · Rust", 24, color=FG, weight=700))
+        body.append(text(left, 362 + i * 46, line, 32, weight=700))
+    body.append(text(left, 500, "Examples in nine stacks:", 24, color=MUTED, weight=600))
+    body.append(text(left, 534, "TS · Go · Kotlin · Java · Python · C# · F# · PHP · Rust", 24, color=FG, weight=700))
     return svg("Feature-Action Architecture: slice the backend by feature, one action per scenario", defs, body)
 
 

@@ -38,8 +38,8 @@ ACCENTS = {
     "entities": dict(light="#1a7f37", dark="#3fb950"),  # Entities: green
     "shared": dict(light="#bc4c00", dark="#f0883e"),    # Shared: orange
 }
-# Numbered steps sit in a solid circle. White text needs a deep indigo.
-SOLID = dict(light="#4f46e5", dark="#5b52e0")
+# Numbered steps sit in a solid circle of neutral graphite: it takes no colour of a layer.
+SOLID = dict(light="#1f2328", dark="#3d444d")
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
