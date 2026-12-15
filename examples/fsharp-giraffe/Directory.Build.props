@@ -5,5 +5,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- The SDK ships its own copy of FSharp.Core with another hash: restore from nuget.org only, so the lock files match on every machine -->
     <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
+    <!-- Each SDK patch bumps the implicit FSharp.Core and breaks the lock files: src/LinkShortener.fsproj pins it instead -->
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
   </PropertyGroup>
 </Project>
