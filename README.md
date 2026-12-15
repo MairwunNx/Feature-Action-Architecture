@@ -1,17 +1,12 @@
-# 🍕 Feature-Action Architecture
+# Feature-Action Architecture
 
 ![Feature-Action Architecture: slice the backend by feature, one action per scenario. The source tree of a link shortener, each layer in its colour](docs/social/banner.webp)
 
 <p align="center">
   <a href="https://github.com/MairwunNx/Feature-Action-Architecture/actions/workflows/examples.yml"><img alt="Examples" src="https://img.shields.io/github/actions/workflow/status/MairwunNx/Feature-Action-Architecture/examples.yml?branch=master&label=examples"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/MairwunNx/Feature-Action-Architecture"></a>
-  <img alt="Stacks: 9" src="https://img.shields.io/badge/stacks-TS%20%7C%20Go%20%7C%20Kotlin%20%7C%20Java%20%7C%20Python%20%7C%20C%23%20%7C%20F%23%20%7C%20PHP%20%7C%20Rust-8250df">
-  <img alt="Languages: English, Russian" src="https://img.shields.io/badge/languages-en%20%7C%20ru-blue">
 </p>
 
-<a href="https://cursor.com/link/prompt?text=Add%20Feature-Action%20Architecture%20to%20this%20project%3A%20follow%20https%3A%2F%2Fraw.githubusercontent.com%2FMairwunNx%2FFeature-Action-Architecture%2Fmaster%2FSETUP.md"><img alt="Add FAA in Cursor" src="https://img.shields.io/badge/Add%20FAA%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white"></a>
-
-🍕 **Feature-Action Architecture** (FAA) is an architecture for backends. You slice the code by feature instead of by technical role, and each user scenario becomes one action: a function that gets its dependencies explicitly. FAA fits any language and any framework.
+**Feature-Action Architecture** (FAA) is an architecture for backends. You slice the code by feature instead of by technical role, and each user scenario becomes one action: a function that gets its dependencies explicitly. FAA fits any language and any framework.
 
 [Русская версия](README.RU.md)
 
@@ -24,12 +19,12 @@ A service collects every scenario of its domain until nobody knows where a chang
 
 ## What you get
 
-- 📂 **A change stays in one folder.** Everything about the top of links lives in `features/top-links/`: the action, the handler, and the query only it runs. You open one folder instead of a controller, a service, and a repository.
-- ⚡ **One action per scenario.** `shortenLink`, `openLink`, and `topLinks` replace the methods of a `LinkService`. An action is short, and its name says what it does.
-- 🔌 **Explicit dependencies.** An action declares what it needs in its parameters, and the app layer wires it. No global singletons, no hidden imports of the database.
-- 🧪 **Tests without mock frameworks.** Pass a hand-written fake DAL to the action and call it. No container, no server, no database.
-- 🧭 **One place for every piece of code.** Eight questions tell you where new code goes, so two developers put the same code in the same folder.
-- 🤖 **Rules an agent can follow.** The rules are short and checkable, and the [skills](#or-let-your-agent-do-it) teach Claude Code, Codex, Cursor, and others to write and review code by them.
+- **A change stays in one folder.** Everything about the top of links lives in `features/top-links/`: the action, the handler, and the query only it runs. You open one folder instead of a controller, a service, and a repository.
+- **One action per scenario.** `shortenLink`, `openLink`, and `topLinks` replace the methods of a `LinkService`. An action is short, and its name says what it does.
+- **Explicit dependencies.** An action declares what it needs in its parameters, and the app layer wires it. No global singletons, no hidden imports of the database.
+- **Tests without mock frameworks.** Pass a hand-written fake DAL to the action and call it. No container, no server, no database.
+- **One place for every piece of code.** Eight questions tell you where new code goes, so two developers put the same code in the same folder.
+- **Rules an agent can follow.** The rules are short and checkable, and the [skills](#or-let-your-agent-do-it) teach Claude Code, Codex, Cursor, and others to write and review code by them.
 
 ## Four layers
 
@@ -42,10 +37,10 @@ Each layer imports only from the layers below it. A feature never imports anothe
 
 | Layer | What it holds |
 |---|---|
-| 🏗️ **App** | The DI wiring, the routes, the server, the error mapping |
-| ⚡ **Features** | One user scenario each: the action, the HTTP handler, the queries only this feature runs |
-| 📦 **Entities** | Domain data: the model, the generic CRUD (the DAL), domain logic that several features share |
-| 🔧 **Shared** | Infrastructure and helpers: the DB driver, the config, the logger, pure functions |
+| **App** | The DI wiring, the routes, the server, the error mapping |
+| **Features** | One user scenario each: the action, the HTTP handler, the queries only this feature runs |
+| **Entities** | Domain data: the model, the generic CRUD (the DAL), domain logic that several features share |
+| **Shared** | Infrastructure and helpers: the DB driver, the config, the logger, pure functions |
 
 ## Five rules
 
@@ -151,6 +146,8 @@ Give your coding agent one line:
 Add Feature-Action Architecture to this project: follow https://raw.githubusercontent.com/MairwunNx/Feature-Action-Architecture/master/SETUP.md
 ```
 
+<a href="https://cursor.com/link/prompt?text=Add%20Feature-Action%20Architecture%20to%20this%20project%3A%20follow%20https%3A%2F%2Fraw.githubusercontent.com%2FMairwunNx%2FFeature-Action-Architecture%2Fmaster%2FSETUP.md"><img alt="Add FAA in Cursor" src="https://img.shields.io/badge/Add%20FAA%20in-Cursor-000000&logo=cursor&logoColor=white"></a>
+
 The agent installs the FAA skills and adds one line to your `AGENTS.md` or `CLAUDE.md`. Then it offers to move your first service to actions. It shows you each change before it makes it. [AI agents](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/AI-agents) covers Claude Code, OpenCode, Codex, Gemini CLI, and Cursor.
 
 In Claude Code, install the plugin straight away. This turns it on in all your projects:
@@ -171,13 +168,13 @@ Codex, OpenCode, Cursor, and Gemini CLI read the skills from `.agents/skills/`. 
 npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
 ```
 
-## Perfectly used in
+## Used in
 
-- 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** – an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor, and others loaded, and tests it in CI. Bun, TypeScript, and typed-inject.
-- 💓 **[Coinbeat](https://github.com/MairwunNx/coinbeat)** – live crypto rates and charts as a widget in Telegram chats. Bun, TypeScript, and typed-inject.
-- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** – skeen and sing-box on a Keenetic router, live in the macOS menu bar. FAA applied to a client app: SwiftUI and The Composable Architecture in `App`, `Features`, `Entities`, and `Shared`.
-- 🌶️ **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** – a joke Telegram bot that measures you every day and ranks the chat. Go and uber/fx.
-- 🌶️ **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** – the API behind it: daily sizes, leaderboards, seasons, and achievements. Bun, TypeScript, MongoDB, and typed-inject.
+- **[ctxray](https://github.com/MairwunNx/ctxray)** – an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor, and others loaded, and tests it in CI. Bun, TypeScript, and typed-inject.
+- **[Coinbeat](https://github.com/MairwunNx/coinbeat)** – live crypto rates and charts as a widget in Telegram chats. Bun, TypeScript, and typed-inject.
+- **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** – skeen and sing-box on a Keenetic router, live in the macOS menu bar. FAA applied to a client app: SwiftUI and The Composable Architecture in `App`, `Features`, `Entities`, and `Shared`.
+- **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** – a joke Telegram bot that measures you every day and ranks the chat. Go and uber/fx.
+- **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** – the API behind it: daily sizes, leaderboards, seasons, and achievements. Bun, TypeScript, MongoDB, and typed-inject.
 
 ## Inspired by
 

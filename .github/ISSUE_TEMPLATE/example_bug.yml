@@ -1,4 +1,4 @@
-name: 🐛 Example bug
+name: Example bug
 description: An example fails to build, fails its tests, or breaks a rule of FAA.
 labels: [bug]
 body:

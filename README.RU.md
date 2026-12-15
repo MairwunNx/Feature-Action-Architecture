@@ -1,17 +1,12 @@
-# 🍕 Feature-Action Architecture
+# Feature-Action Architecture
 
 ![Feature-Action Architecture: нарежьте бэкенд по фичам, одно действие на сценарий. Дерево исходников сокращателя ссылок, каждый слой своим цветом](docs/social/banner.webp)
 
 <p align="center">
   <a href="https://github.com/MairwunNx/Feature-Action-Architecture/actions/workflows/examples.yml"><img alt="Examples" src="https://img.shields.io/github/actions/workflow/status/MairwunNx/Feature-Action-Architecture/examples.yml?branch=master&label=examples"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/MairwunNx/Feature-Action-Architecture"></a>
-  <img alt="Stacks: 9" src="https://img.shields.io/badge/stacks-TS%20%7C%20Go%20%7C%20Kotlin%20%7C%20Java%20%7C%20Python%20%7C%20C%23%20%7C%20F%23%20%7C%20PHP%20%7C%20Rust-8250df">
-  <img alt="Languages: English, Russian" src="https://img.shields.io/badge/languages-en%20%7C%20ru-blue">
 </p>
 
-<a href="https://cursor.com/link/prompt?text=Add%20Feature-Action%20Architecture%20to%20this%20project%3A%20follow%20https%3A%2F%2Fraw.githubusercontent.com%2FMairwunNx%2FFeature-Action-Architecture%2Fmaster%2FSETUP.md"><img alt="Add FAA in Cursor" src="https://img.shields.io/badge/Add%20FAA%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white"></a>
-
-🍕 **Feature-Action Architecture** (FAA) — архитектура для бэкендов. Вы режете код по фичам, а не по техническим ролям, и каждый пользовательский сценарий становится одним действием: функцией, которая получает зависимости явно. FAA подходит к любому языку и любому фреймворку.
+**Feature-Action Architecture** (FAA) — архитектура для бэкендов. Вы режете код по фичам, а не по техническим ролям, и каждый пользовательский сценарий становится одним действием: функцией, которая получает зависимости явно. FAA подходит к любому языку и любому фреймворку.
 
 [English version](README.md)
 
@@ -24,12 +19,12 @@
 
 ## Что вы получаете
 
-- 📂 **Правка живёт в одной папке.** Всё про топ ссылок лежит в `features/top-links/`: действие, обработчик и запрос, который нужен только ему. Вы открываете одну папку, а не контроллер, сервис и репозиторий.
-- ⚡ **Одно действие на сценарий.** `shortenLink`, `openLink` и `topLinks` заменяют методы `LinkService`. Действие короткое, и имя говорит, что оно делает.
-- 🔌 **Явные зависимости.** Действие объявляет, что ему нужно, в своих параметрах, а слой app его собирает. Никаких глобальных синглтонов и скрытых импортов базы.
-- 🧪 **Тесты без мок-фреймворков.** Передайте действию фейковый DAL, написанный вручную, и вызовите его. Без контейнера, без сервера, без базы.
-- 🧭 **У каждого кода есть своё место.** Восемь вопросов подсказывают, куда положить новый код, поэтому два разработчика кладут один и тот же код в одну и ту же папку.
-- 🤖 **Правила, которым следует агент.** Правила короткие и проверяемые, а [скиллы](#или-поручите-это-агенту) учат Claude Code, Codex, Cursor и другие агенты писать и ревьюить код по ним.
+- **Правка живёт в одной папке.** Всё про топ ссылок лежит в `features/top-links/`: действие, обработчик и запрос, который нужен только ему. Вы открываете одну папку, а не контроллер, сервис и репозиторий.
+- **Одно действие на сценарий.** `shortenLink`, `openLink` и `topLinks` заменяют методы `LinkService`. Действие короткое, и имя говорит, что оно делает.
+- **Явные зависимости.** Действие объявляет, что ему нужно, в своих параметрах, а слой app его собирает. Никаких глобальных синглтонов и скрытых импортов базы.
+- **Тесты без мок-фреймворков.** Передайте действию фейковый DAL, написанный вручную, и вызовите его. Без контейнера, без сервера, без базы.
+- **У каждого кода есть своё место.** Восемь вопросов подсказывают, куда положить новый код, поэтому два разработчика кладут один и тот же код в одну и ту же папку.
+- **Правила, которым следует агент.** Правила короткие и проверяемые, а [скиллы](#или-поручите-это-агенту) учат Claude Code, Codex, Cursor и другие агенты писать и ревьюить код по ним.
 
 ## Четыре слоя
 
@@ -42,10 +37,10 @@
 
 | Слой | Что в нём |
 |---|---|
-| 🏗️ **App** | Связывание DI, маршруты, сервер, перевод ошибок в HTTP-коды |
-| ⚡ **Features** | По одному пользовательскому сценарию: действие, HTTP-обработчик и запросы, которые нужны только этой фиче |
-| 📦 **Entities** | Данные домена: модель, общий CRUD (DAL) и доменная логика, общая для нескольких фич |
-| 🔧 **Shared** | Инфраструктура и помощники: драйвер базы, конфиг, логгер, чистые функции |
+| **App** | Связывание DI, маршруты, сервер, перевод ошибок в HTTP-коды |
+| **Features** | По одному пользовательскому сценарию: действие, HTTP-обработчик и запросы, которые нужны только этой фиче |
+| **Entities** | Данные домена: модель, общий CRUD (DAL) и доменная логика, общая для нескольких фич |
+| **Shared** | Инфраструктура и помощники: драйвер базы, конфиг, логгер, чистые функции |
 
 ## Пять правил
 
@@ -151,6 +146,8 @@ test("saves the URL under a new code", async () => {
 Add Feature-Action Architecture to this project: follow https://raw.githubusercontent.com/MairwunNx/Feature-Action-Architecture/master/SETUP.md
 ```
 
+<a href="https://cursor.com/link/prompt?text=Add%20Feature-Action%20Architecture%20to%20this%20project%3A%20follow%20https%3A%2F%2Fraw.githubusercontent.com%2FMairwunNx%2FFeature-Action-Architecture%2Fmaster%2FSETUP.md"><img alt="Add FAA in Cursor" src="https://img.shields.io/badge/Add%20FAA%20in-Cursor-000000&logo=cursor&logoColor=white"></a>
+
 Агент установит скиллы FAA и добавит одну строку в ваш `AGENTS.md` или `CLAUDE.md`. Потом он предложит перенести ваш первый сервис на действия. Каждое изменение он покажет до того, как его внести. Страница [AI agents](https://github.com/MairwunNx/Feature-Action-Architecture/wiki/AI-agents) описывает Claude Code, OpenCode, Codex, Gemini CLI и Cursor.
 
 В Claude Code плагин ставится сразу, и он включится во всех ваших проектах:
@@ -173,11 +170,11 @@ npx skills add MairwunNx/Feature-Action-Architecture/plugins/faa/skills
 
 ## Где уже используется
 
-- 🩻 **[ctxray](https://github.com/MairwunNx/ctxray)** — рентген для агентских харнессов: показывает, что загрузили Claude Code, Codex, Cursor и другие, и проверяет это в CI. Bun, TypeScript и typed-inject.
-- 💓 **[Coinbeat](https://github.com/MairwunNx/coinbeat)** — живые курсы криптовалют и графики виджетом прямо в чатах Telegram. Bun, TypeScript и typed-inject.
-- 🟢 **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** — skeen и sing-box на роутере Keenetic, вживую в строке меню macOS. FAA в клиентском приложении: SwiftUI и The Composable Architecture в `App`, `Features`, `Entities` и `Shared`.
-- 🌶️ **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** — шуточный бот для Telegram: каждый день измеряет и строит рейтинг чата. Go и uber/fx.
-- 🌶️ **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** — его API: ежедневные размеры, лидерборды, сезоны и ачивки. Bun, TypeScript, MongoDB и typed-inject.
+- **[ctxray](https://github.com/MairwunNx/ctxray)** — рентген для агентских харнессов: показывает, что загрузили Claude Code, Codex, Cursor и другие, и проверяет это в CI. Bun, TypeScript и typed-inject.
+- **[Coinbeat](https://github.com/MairwunNx/coinbeat)** — живые курсы криптовалют и графики виджетом прямо в чатах Telegram. Bun, TypeScript и typed-inject.
+- **[Skeen Status](https://github.com/MairwunNx/skeen-status-macos)** — skeen и sing-box на роутере Keenetic, вживую в строке меню macOS. FAA в клиентском приложении: SwiftUI и The Composable Architecture в `App`, `Features`, `Entities` и `Shared`.
+- **[Dickobrazz](https://github.com/MairwunNx/dickobrazz)** — шуточный бот для Telegram: каждый день измеряет и строит рейтинг чата. Go и uber/fx.
+- **[Dickobrazz Server](https://github.com/MairwunNx/dickobrazz-server)** — его API: ежедневные размеры, лидерборды, сезоны и ачивки. Bun, TypeScript, MongoDB и typed-inject.
 
 ## Вдохновлено
 

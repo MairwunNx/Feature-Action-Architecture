@@ -1,6 +1,6 @@
 # Feature-Action Architecture: notes for AI agents
 
-🍕 Feature-Action Architecture (FAA) is an architecture for backends: the code splits by feature instead of by technical role, and each user scenario becomes one action, a function with explicit dependencies. FAA fits any language and any framework. README.md is the shop window, README.RU.md its Russian copy. The guide lives in the GitHub wiki (https://github.com/MairwunNx/Feature-Action-Architecture/wiki).
+Feature-Action Architecture (FAA) is an architecture for backends: the code splits by feature instead of by technical role, and each user scenario becomes one action, a function with explicit dependencies. FAA fits any language and any framework. README.md is the shop window, README.RU.md its Russian copy. The guide lives in the GitHub wiki (https://github.com/MairwunNx/Feature-Action-Architecture/wiki).
 
 ## FAA, CSA, and Capsa
 
